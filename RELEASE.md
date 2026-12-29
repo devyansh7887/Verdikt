@@ -1,6 +1,6 @@
-# Verdikt local release candidate · 29 December 2026
+# Verdikt release evidence
 
-**Decision** — ready for local offline evaluation. The paired test answers whether a change improved these lookup tasks. It cannot establish whether a judge finds the first consequential mistake or whether a developer diagnoses it faster.
+**[Try the public replay](https://verdikt-gamma.vercel.app/)** or run the full evaluator locally. The paired test answers whether a change improved these lookup tasks. It cannot establish whether a judge finds the first consequential mistake or whether a developer diagnoses it faster.
 
 ## Reproduce the decision
 
@@ -17,7 +17,14 @@ All 144 outcomes had revision-bound local checks. Zero unknown, excluded or unma
 
 **Attribution evidence is sparse.** The study has 31 failed checks, zero reviewed runs and zero unique human targets. Successful tool execution can still return a wrong answer. First-error, last-error and the current rules made no candidate predictions on these tasks. No natural retry recovery was measured. No judge or hybrid evaluation was run. Localisation accuracy, inter-reviewer agreement and model latency remain unavailable. The study's mean local evaluator time was about 0.042 ms per run. Provider attempts and spend were zero. Drift history is insufficient. The archive is separate development evidence with 50 runs, 502 spans and 49 runtime events. One pass, five failures lacking enough evidence and 44 unknowns cannot supply a fresh agent benchmark.
 
-Next, use the private review proposal in README. Record reviewer time, disagreement before reconciliation and adjudication separately. A timing study needs consenting developers, counterbalanced conditions, matched tasks and accuracy alongside time. No outreach, publication, external runner or live judge test has occurred.
+Next, use the private review proposal in README. Record reviewer time, disagreement before reconciliation and adjudication separately. A timing study needs consenting developers, counterbalanced conditions, matched tasks and accuracy alongside time. Only the six synthetic cases and aggregate study findings are public in the replay. No participant outreach, hosted CI or live judge test has occurred.
+
+## What changed in the terminal release
+
+- The [lookup consistency baseline](eval/semantic.md) now checks the observed options against a constrained task instruction. It proposed a selection step in 13 of 13 failures and zero of 47 successes on development data. It does not generalize beyond the supported lookup formats. Candidate yield alone gives no human accuracy estimate.
+- The [extension](eval/extended.md) adds 660 signed development executions in two more workflows. Each has 330 runs, a 200-run drift baseline and two overlapping windows. The two upper readings were 0.0091 and 0.0112, below 0.20. The original study still has insufficient history. Keep all three cohorts separate.
+- The [post-review process](eval/adjudication.md) preserves both votes and raw agreement before adjudication. A human can assess an explanation separately from whether its quote exists. The rehearsal verified 40 signed snapshots and 80 assignments, then rolled back. Six of 120 requested step contexts lacked necessary evidence. Zero human reviews were submitted.
+- The [timing protocol](eval/developer-pilot.md) is frozen again for the new interface. The original rehearsal remains separate. The first participant session has yet to occur.
 
 ## Evidence walkthrough
 
@@ -25,13 +32,17 @@ Next, use the private review proposal in README. Record reviewer time, disagreem
 2. Focus the selector and press M for Missing content. The check failed but the edit arguments are absent. Trace completeness describes parent structure. It does not guarantee sufficient semantic evidence. Abstaining preserves that distinction.
 3. Select Parallel failures. Timestamps cannot distinguish two independent branches. Switch to Recovered error and observe that a local error survived in a passing run. On mobile use Steps and Evidence to follow the same links.
 
+## Static distribution
+
+Run `make demo-test`. The release check rejects unexpected files, symbolic links, private configuration markers and a missing connection restriction. It includes local dependency notices and writes a SHA-256 inventory outside the distribution. The public project serves the contents of `.local/demo` with [response headers](tools/replay-headers.json) supplied as `vercel.json`. Never deploy the repository root, data directory or authenticated Vite proxy. Rebuild the static release separately from GitHub. Compare its 17 file digests after upload and verify both the desktop view and narrow mobile views. The Study dialog contains static release figures. Check them against the new paired report before changing the published data.
+
 ## Performance and operations
 
-Measured on Apple M5, macOS 27.0.1, Python 3.12.12 and PostgreSQL 17.12. One loopback client sent 100 consecutive OTLP/HTTP JSON batches of 50 synthetic spans over keepalive to a real API and one worker. Client acknowledgment latency was 3.568 ms median and 4.145 ms p95. All 5,000 spans persisted. All 100 jobs were pending at the final acknowledgment and cleared in 10.368 seconds including the ten-second quiet period. Zero dropped spans, retries or provider failures across zero calls. This run measures a local serial workload only. The benchmark deleted one disposable trace, checked dependent rows were gone and confirmed 99 neighboring runs remained. Test schemas persist locally.
+Measured on Apple M5, macOS 27.0.1, Python 3.12.12 and PostgreSQL 17.12. One loopback client sent 100 consecutive OTLP/HTTP JSON batches of 50 synthetic spans over keepalive to a real API and one worker. Client acknowledgment latency was 3.429 ms median and 4.044 ms p95. All 5,000 spans persisted. All 100 jobs were pending at the final acknowledgment and cleared in 10.358 seconds including the ten-second quiet period. Zero dropped spans, retries or provider failures across zero calls. This run measures a local serial workload only. The benchmark deleted one disposable trace, checked dependent rows were gone and confirmed 99 neighboring runs remained. Test schemas persist locally.
 
 - `make operations` prints aggregate health without identifiers. Queue age measures time past the scheduled attempt. Mask counts are spans containing the redaction marker, a proxy that misses dropped fields. Unresolved results count unknown, ambiguous and insufficient-data records across revisions.
 - For a worker restart follow README. Inspect failed jobs and leases before retrying. On provider failure retain unavailable status and the rule result. On budget exhaustion stop paid scheduling, reconcile the UTC ledger and preserve uncertain reservations. Never increase a cap or enable a provider automatically.
-- For cold backup run `make down`, then `make restore-check`, then `make up demo`. The check copies .local/pg twice into a private directory and boots only the second copy on loopback port 55439. It checks the data directory, schema, counts and orphan spans, then shuts down the copy. The verified backup contained 203 runs, 1,113 spans, 144 receipts, six reports and 12 training assignments. Keep the matching environment keys and frozen manifests securely with the backup. For recovery, restore into an empty compatible installation with PostgreSQL stopped, copy the backup to .local/pg with owner-only permissions, restore keys and manifests, run `make up operations` and verify counts and signatures with `make evaluate-offline`. Preserve the original cluster until verified.
+- For cold backup run `make down`, then `make restore-check`, then `make up demo`. The check copies .local/pg twice into a private directory and boots only the second copy on loopback port 55439. It checks the data directory, schema, counts and orphan spans, then shuts down the copy. The v7 backup check contained 866 runs, 3,759 spans, 804 receipts, nine reports and 12 training assignments. Keep the matching environment keys and frozen manifests securely with the backup. For recovery, restore into an empty compatible installation with PostgreSQL stopped, copy the backup to .local/pg with owner-only permissions, restore keys and manifests, run `make up operations` and verify counts and signatures with `make evaluate-offline`. Preserve the original cluster until verified.
 - Retention is manual. Inventory traces by last_received, check for review freezes and obtain approval for the exact IDs before purging. Use a direct authenticated DELETE to /api/runs/{trace}?confirm={trace} with the reviewer cookie, reviewer bearer and X-Verdikt header set to 1. Require the deletion receipt and a subsequent 404. A 409 protects a frozen review. Treat runtime events, local exports, backups and logs as separate retention scopes. No scheduled deletion runs.
 
 ## Engineering interview guide

@@ -27,3 +27,14 @@ The collector uses the loopback OTLP endpoint, a local PostgreSQL instance and t
 These are real, deterministic tool executions on deliberately narrow tasks. The module scan includes methods, conditional definitions, and nested functions. The calendar baseline follows Monday week numbering with week zero. Each has an obvious weakness, so a large paired improvement demonstrates the comparison pipeline and the value of the specific algorithm change. It says little about agent behavior outside these tasks. Package files differ across Python installations and may share similar implementations even after removing exact duplicates.
 
 For each service, compare the first 200 arrivals with the most recent 100 at arrivals 300 and 325. Those two windows overlap by 75 runs. Both contain interleaved revisions. PSI monitors the distribution of evaluator result bins, which can stay stable even when task accuracy differs. This run exercises the window mechanics. It provides no real-time production evidence, human labels, model quality estimate or basis for a release decision.
+
+## Observed development results
+
+Both the existing installation and a clean database produced the same counts. A second invocation on the original installation exported zero new traces. All 660 outcomes had signed receipts, and neither workflow made a provider request.
+
+| Workflow | Baseline | Revised | Fixes | Regressions | PSI at 300 and 325 |
+| --- | --- | --- | --- | --- | --- |
+| Direct module function count | 32/165 | 165/165 | 133 | 0 | 0.0083 and 0.0091 |
+| ISO week conversion | 64/165 | 165/165 | 101 | 0 | 0.0112 and 0.0112 |
+
+The two deliberately narrow revisions fixed 234 failures across 330 pairs. Treat the pooled improvement as a diagnostic of this input mix only. In particular, 68 files came from encodings and 30 from idlelib. Calendar patterns also repeat. The 330 input families do not represent 330 different kinds of problem. The stable PSI readings describe interleaved local executions. They cannot rule out future production drift.

@@ -1,13 +1,50 @@
 # Verdikt
 
-Inspect a failed agent run, follow the evidence to an earlier action, and see when the record cannot support a diagnosis. Local rules are the default. Blind review and offline judge validation are available. No provider key is needed.
+**Find the first action that explains a failed agent run.** A tool can return success while editing the wrong file. Verdikt follows dependencies back from the submitted result, shows the evidence for a candidate mistake and explains when the trace cannot support a diagnosis.
+
+[Open the interactive replay](https://verdikt-gamma.vercel.app/) · [Study and limitations](RELEASE.md) · [Evaluation protocol](EVALUATION.md) · [Trace contract](SPEC.md)
+
+![Terminal interface showing a recovered read, a successful edit to the wrong target and its dependency on submit](docs/verdikt.png)
+
+### Try it in a minute
+
+1. Start with **Wrong target**. Compare the allowed file with the edit argument. Follow the edit to submit. The earlier timeout recovered.
+2. Press **⌘ K** or **Ctrl K**, search for **Missing content** and press Enter. The recorded check failed, but the trace lacks the edit arguments. An honest diagnosis requires abstaining.
+3. Open **Study** to compare two deterministic lookup algorithms against independent checks. The public replay contains six authored cases. Private traces, ingestion, review and reports run locally.
+
+### Evidence so far
+
+| Question | Result | Limitation |
+| --- | --- | --- |
+| Did the changed lookup algorithm help? | 29/60 → 60/60 tasks passed, 31 fixes and zero regressions. Paired change +51.7 percentage points, 95% family bootstrap interval +40 to +65. | Two deterministic workflows on CPython 3.12.12. This measures task success. |
+| Can metadata reveal a plausible mistake? | On 60 development runs, [lookup consistency](eval/semantic.md) proposed a step for 13/13 failures and 0/47 passes. First error, last error and rules each proposed zero. | Tailored to the two lookup formats. Independent human localisation accuracy is unknown. |
+| Does the drift monitor have enough history? | [Two more workflows](eval/extended.md) each produced 330 development runs and two PSI windows. Neither triggered a warning. | Adjacent windows overlap. Similar inputs recur. There is no production traffic in this experiment. |
+| Do people diagnose failures faster? | [Timing protocol](eval/developer-pilot.md) prepared. Zero participants so far. | Accuracy and time must be reported together. |
+
+### How the system works
+
+```mermaid
+flowchart LR
+  S[OpenTelemetry SDK] --> A[FastAPI ingestion]
+  A --> R[Redaction and validation]
+  R --> P[(PostgreSQL snapshots and jobs)]
+  P --> W[Leased evaluation worker]
+  W --> E[Evidence explorer]
+  P --> B[Blind review]
+  B --> C[Scorecard]
+  W --> C
+  I[Signed independent checks] --> G[Paired release gate]
+  I --> C
+```
+
+The worker uses a revision check so late evidence cannot overwrite a newer result. The release gate compares checked outcomes, keeping diagnosis quality separate. The default configuration makes zero inference requests.
 
 ## Run on Apple Silicon
 
 Use an Apple Silicon Mac with Git, Command Line Tools, python3 with pip, curl and make. The first setup downloads pinned dependencies. Chrome is needed for the browser tests.
 
 ```sh
-cd /Users/devyansh/Desktop/Projects/VERDIKT/Verdikt
+cd Verdikt
 make up
 make archive     # optional, requires the pinned Groundwork checkout
 make smoke       # six synthetic traces and one fresh SDK lookup
@@ -36,13 +73,13 @@ The native bootstrap installs Python 3.12.12, Node 22.16.0 and PostgreSQL 17.12 
 ### Reproduce
 
 ```sh
-export GROUNDWORK_REPO=/Users/devyansh/Desktop/Projects/Groundwork/groundwork
+export GROUNDWORK_REPO=../../Groundwork/groundwork
 make migrate test-ingest test-worker test-rules
 make test check
 WITH_ARCHIVE=1 make e2e
 ```
 
-Omit GROUNDWORK_REPO and WITH_ARCHIVE for offline tests without the archive. Run make smoke before browser tests. Each pytest invocation creates a separate temporary-use schema and applies migrations through v6. These schemas remain in local PostgreSQL. The API tests use FastAPI TestClient. The smoke test sends actual network traffic from the Python SDK, receives the child before the root and checks revision 2. Browser tests use Chrome desktop and a 390px viewport. The offline-error test deliberately blocks a request.
+Omit GROUNDWORK_REPO and WITH_ARCHIVE for offline tests without the archive. Run make smoke before browser tests. Each pytest invocation creates a separate temporary-use schema and applies migrations through v7. These schemas remain in local PostgreSQL. The API tests use FastAPI TestClient. The smoke test sends actual network traffic from the Python SDK, receives the child before the root and checks revision 2. Browser tests use Chrome desktop and a 390px viewport. The offline-error test deliberately blocks a request.
 
 The Phase 1 gate gave 58 pytest passes and six Playwright passes. Wrong target and exhaustion matched both unique synthetic targets. First errored span matched zero and last errored span matched one. The other fixtures yielded no_failure, insufficient_data, ambiguous and unknown. These are regression checks. They cannot measure human agreement or real-world accuracy.
 
@@ -50,9 +87,9 @@ The Phase 1 gate gave 58 pytest passes and six Playwright passes. Wrong target a
 
 Docker Compose was verified on Linux ARM64 in a local VM. Stop native services first. Use the generated .env or provide distinct random hex POSTGRES_PASSWORD, INGEST_TOKEN, REVIEW_TOKEN and RECEIPT_KEY values (32 random bytes each). Keep the receipt key stable across restarts. Run `docker compose config -q`, then `docker compose up --build -d --wait`. The database has a separate volume. The proxy preserves the original loopback Host header. Check both `curl -fsS http://127.0.0.1:5173/readyz` and `curl -fsS http://127.0.0.1:8010/readyz`. Run `docker compose stop` before returning to native mode. The container build excludes the private checkout, so use native mode for Groundwork. No Docker socket, host repository mount or inference transport is needed. CI is manual and has not run remotely.
 
-No automatic retention purge. The local DELETE endpoint requires reviewer cookie, matching confirm query, X-Verdikt set to 1 and direct reviewer bearer authorization. Independently imported runtime records remain separate. Signed local receipts and comparison reports are available in native mode. Public deployment is pending. See STATUS.md for checks and next actions.
+No automatic retention purge. The local DELETE endpoint requires reviewer cookie, matching confirm query, X-Verdikt set to 1 and direct reviewer bearer authorization. Independently imported runtime records remain separate. Signed local receipts and comparison reports are available in native mode. The [public replay](https://verdikt-gamma.vercel.app/) is served separately. See STATUS.md for checks and next actions.
 
-## Phase 2 • independent review and offline judgment
+## Independent review and offline judgment
 
 After `make up` and `make smoke`, run `make review-training` once. Round 1 contains six synthetic development cases per reviewer. It is already frozen in the original workspace. Open [Blind review](http://127.0.0.1:5173/#review) in a separate browser profile and paste your private code from .local/review-1.txt. The second invitation belongs to a different person. Do not use both identities to create agreement data.
 
@@ -76,24 +113,28 @@ export PYTHONPATH=backend:.
 
 The import creates private .local/round-2-review-N.txt invitations for round 2. A round stores its rubric, evaluator identity, selection, immutable manifest hash and independent submissions. Closure stores the export, SHA-256 and field-level disagreements. Export checks integrity and refuses overwrite. Review notes and quotes are private. Assigned snapshots are protected from normal deletion. Browser sessions expire after eight hours. Use isolated profiles. Server-side access restrictions protect real pending assignments across explorer sessions. Synthetic practice remains visible in the ordinary explorer and cannot qualify for a locked cohort.
 
+After closure, follow [adjudication and explanation review](eval/adjudication.md). The scorecard preserves original disagreements, marks single reviews and requires independent targets for primary localisation. A third person can resolve disagreements and check whether a proposed explanation supports the evidence.
+
 ### Judge controls
 
 `make judge-demo` runs three synthetic protocol checks with a fake provider. `make test-judge` exercises the [Gemini REST](https://ai.google.dev/api/generate-content) [structured-output](https://ai.google.dev/gemini-api/docs/structured-output) contract with offline responses. The adapter sends only allowlisted task and step fields, limits context to 8192 bytes and records omissions. Retrospective relevance uses separate downstream context. Literal pointer offsets are computed locally. Failure reasons remain visible. The UI displays supplementary findings and differences from rules. Rule attribution is preserved.
 
 Paid inference is **off**. Do not run judge-smoke or enable a live worker without explicit permission. Startup fails closed unless JUDGE_MODE, VERDIKT_PAID_APPROVAL, ALLOW_EXTERNAL_CONTENT, JUDGE_DATASETS, GEMINI_API_KEY, GEMINI_MODEL, DAILY_TOKEN_LIMIT and MAX_CALLS_PER_RUN all permit use. An enabled worker would send a constant probe at startup. The selected model must support disabled thinking. Historical data is denied. The ordinary UI never schedules paid work. A separately authorized request would require the reviewer cookie, direct admin bearer, CSRF header and the matching ready evaluator ID from /readyz at POST /api/runs/{trace}/evaluate with revision and evaluator_id.
 
+Pricing is optional. Set `JUDGE_INPUT_USD_PER_MILLION` and `JUDGE_OUTPUT_USD_PER_MILLION` only when the approved model has flat uncached text rates. Estimates include thinking tokens at the output rate. Incomplete usage, cached inputs and unreconciled counts yield unknown cost. Provider latency measures attempts separately from local worker time. Each scored run reports the corresponding evaluator’s attempts. If no result exists, failed attempts remain visible. No live costs were measured.
+
 Reservations serialize against a UTC daily token ledger and per-trace attempt limit before each call. Validated responses are cached by snapshot, evaluator and request hash. Uncertain usage retains the reservation. A crash before durable recording can still duplicate a paid call. Model responses and trace content remain untrusted. Redaction cannot reliably recognize every secret or answer embedded in prose. Live compatibility and accuracy remain untested.
 
 Run `make test-review test-judge check review-e2e` for the new gates. The isolated browser test creates its own schema and uses loopback ports 5174 and 8011. It never uses the real reviewer codes. The full verification commands and results are in STATUS.md.
 
-## Phases 3 and 4 • local release candidate
+## Reproduce the experiments
 
 After `make up`, run the following in the project root with provider access disabled.
 
 ```sh
-make smoke collect-local evaluate-offline
+make smoke collect-local evaluate-offline semantic-eval extended-study
 make test check test-gate
-WITH_REPORTS=1 make e2e review-e2e demo-test
+WITH_REPORTS=1 WITH_EXTENDED=1 make e2e review-e2e demo-test
 make benchmark operations
 ```
 
