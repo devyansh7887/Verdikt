@@ -16,3 +16,16 @@ Native PostgreSQL 17.12 at 127.0.0.1:55432, Python 3.12.12, Node 22.16.0. Privat
 ## M2 • investigation checkpoint
 M1 0a7d739. Worker polls SKIP LOCKED with 60s leases and 20s renewal. Judgment disabled, transparent rules only. Use make test-worker (9 passed), make test-rules (23 passed), make check (Ruff clean, mypy 16 files, strict Vite build) and WITH_ARCHIVE=1 make e2e (6 passed in Chrome at desktop and 390px). All exited 0. Screenshots under .local. Synthetic fixtures only, 2/2 unique targets matched vs first-error 0/2 and last-error 1/2. In-memory evaluation over 600 calls p50 18.29 µs, p95 22.04 µs. No provider calls or cost. No quality claim on real runs.
 Historical outcomes 1 pass, 5 failed with insufficient data, 44 unknown. No eligible held-out runs. Next action is a clean installation and gate replay.
+
+## Phase 1 handoff
+
+Validated M2 commit 9c67a4a. Use `git rev-parse HEAD` for the exact current handoff commit. No remote. The final documentation checkpoint also adds make verify and manual CI wiring.
+
+Clean local clone .local/clean used bash tools/bootstrap.sh with an empty tool directory and database, then GROUNDWORK_REPO=/Users/devyansh/Desktop/Projects/Groundwork/groundwork WITH_ARCHIVE=1 make up archive smoke test check e2e. Exit 0. The archive added 502 spans on first import, then 502 duplicates. SDK export delivered two spans on a new trace. 58 pytest passes, one Starlette httpx TestClient deprecation warning, six Playwright passes in 4.1s. Stopped that clone and restarted the original via make up. Clean gate log is .local/clean-gate.log.
+
+Final original workspace checks with the same environment, `make test check e2e verify`, exit 0. 58 passed in 0.68s, 1 deprecation warning, Ruff clean, mypy 17 files, TypeScript and Vite build passed, 6 Chrome tests passed in 4.1s. 600 synthetic rule calls measured 18.50 µs median and 20.87 µs p95, excluding transport and database. $0 inference. make verify counted 50 evaluated historical runs, 25 pairs, 502 generation spans, 49 independent runtime stream records. 1 verified pass, 5 failed regressions without enough semantic evidence, 44 unknown. Reports are unsigned. Screenshots and logs are local only.
+
+Limitations and next gate
+- Trusted local Vite session exchange. No remote authentication. Redaction is heuristic. Historical importer requires a local pinned checkout. No physical mobile or Compose/remote CI execution. No automated retention or arbitrary JSONL ingestion.
+- Restart with make down then make up. Run make verify. See README.md for commands and evidence links.
+- Stop here. With separate Phase 2 approval, freeze the rubric, split by task family, then add M3 blind review and immutable label export before M4 offline judge contract tests. Keep inference disabled until authorized.

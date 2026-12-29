@@ -1,0 +1,21 @@
+name: Local rules and browser
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  phase-one:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: make up
+      - run: make smoke test check
+      - run: |
+          export PATH="$PWD/.local/node/bin:$PATH"
+          cd frontend
+          ./node_modules/.bin/playwright install chromium
+          USE_CHROMIUM=1 npm run e2e
+      - if: always()
+        run: make down
