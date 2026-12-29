@@ -44,6 +44,7 @@ The worker uses a revision check so late evidence cannot overwrite a newer resul
 Use an Apple Silicon Mac with Git, Command Line Tools, python3 with pip, curl and make. The first setup downloads pinned dependencies. Chrome is needed for the browser tests.
 
 ```sh
+git clone https://github.com/devyansh7887/Verdikt.git
 cd Verdikt
 make up
 make archive     # optional, requires the pinned Groundwork checkout
@@ -85,7 +86,7 @@ The Phase 1 gate gave 58 pytest passes and six Playwright passes. Wrong target a
 
 ### Container option and boundaries
 
-Docker Compose was verified on Linux ARM64 in a local VM. Stop native services first. Use the generated .env or provide distinct random hex POSTGRES_PASSWORD, INGEST_TOKEN, REVIEW_TOKEN and RECEIPT_KEY values (32 random bytes each). Keep the receipt key stable across restarts. Run `docker compose config -q`, then `docker compose up --build -d --wait`. The database has a separate volume. The proxy preserves the original loopback Host header. Check both `curl -fsS http://127.0.0.1:5173/readyz` and `curl -fsS http://127.0.0.1:8010/readyz`. Run `docker compose stop` before returning to native mode. The container build excludes the private checkout, so use native mode for Groundwork. No Docker socket, host repository mount or inference transport is needed. CI is manual and has not run remotely.
+Docker Compose was verified on Linux ARM64 in a local VM. Stop native services first. Use the generated .env or provide distinct random hex POSTGRES_PASSWORD, INGEST_TOKEN, REVIEW_TOKEN and RECEIPT_KEY values (32 random bytes each). Keep the receipt key stable across restarts. Run `docker compose config -q`, then `docker compose up --build -d --wait`. The database has a separate volume. The proxy preserves the original loopback Host header. Check both `curl -fsS http://127.0.0.1:5173/readyz` and `curl -fsS http://127.0.0.1:8010/readyz`. Run `docker compose stop` before returning to native mode. The container build excludes the private checkout, so use native mode for Groundwork. No Docker socket, host repository mount or inference transport is needed. The [GitHub Actions workflow](https://github.com/devyansh7887/Verdikt/actions/workflows/ci.yml) runs on demand on macOS. It recreates the local cohorts with fresh credentials, skips the optional Groundwork archive and leaves model inference disabled.
 
 No automatic retention purge. The local DELETE endpoint requires reviewer cookie, matching confirm query, X-Verdikt set to 1 and direct reviewer bearer authorization. Independently imported runtime records remain separate. Signed local receipts and comparison reports are available in native mode. The [public replay](https://verdikt-gamma.vercel.app/) is served separately. See STATUS.md for checks and next actions.
 

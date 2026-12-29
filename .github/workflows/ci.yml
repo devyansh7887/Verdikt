@@ -6,8 +6,12 @@ jobs:
   release-candidate:
     runs-on: macos-15
     timeout-minutes: 20
+    env:
+      JUDGE_MODE: "off"
+      VERDIKT_PAID_APPROVAL: "false"
+      ALLOW_EXTERNAL_CONTENT: "false"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - run: make up
@@ -21,5 +25,22 @@ jobs:
           ./node_modules/.bin/playwright install chromium --only-shell
           WITH_REPORTS=1 WITH_EXTENDED=1 USE_CHROMIUM=1 npm run e2e
       - run: USE_CHROMIUM=1 make review-e2e demo-test
+      - name: Verify inference stayed off
+        run: |
+          make -s operations > .local/operations.json
+          .venv/bin/python - <<'PY'
+          import json
+          from pathlib import Path
+          from urllib.request import urlopen
+
+          with urlopen("http://127.0.0.1:8010/readyz", timeout=5) as response:
+              ready = json.load(response)
+          if ready["judge"] != "off" or ready["judge_ready"] is not False:
+              raise SystemExit("Judge must be off")
+          for source, key in [("operations", "provider_attempts"), ("benchmark", "provider_calls")]:
+              if json.loads(Path(f".local/{source}.json").read_text())[key] != 0:
+                  raise SystemExit(f"Unexpected provider activity in {source}")
+          print("Judge off, zero provider attempts and zero benchmark calls")
+          PY
       - if: always()
         run: make down
