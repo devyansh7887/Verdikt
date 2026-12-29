@@ -371,6 +371,11 @@ def labels(c: Connection, i: str) -> list[Row]:
 
 
 def check(c: Connection, row: Any) -> Row:
+    from .receipts import verify
+
+    receipt = verify(c, row.trace_id, row.revision)
+    if receipt:
+        return {"outcome": receipt["status"], "check_source": "signed local harness"}
     o = sql(
         c,
         "SELECT status,source FROM outcomes WHERE trace_id=:t AND revision=:r",

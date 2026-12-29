@@ -14,7 +14,7 @@ from psycopg.types.json import Jsonb
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
-from app import db, provider
+from app import db, provider, receipts
 from app.db import sql
 from app.rules import evaluate
 
@@ -172,6 +172,12 @@ def process(lease: Lease, runtime: provider.Runtime | None = None) -> bool:
     try:
         with db.engine.connect() as c:
             spans = db.snapshot(c, lease.trace_id, lease.revision)
+            receipt = receipts.verify(c, lease.trace_id, lease.revision)
+        if receipt:
+            spans = [
+                {**s, "outcome": receipt["status"]} if not s.get("parent_id") else s
+                for s in spans
+            ]
         start = perf_counter()
         result = evaluate(spans)
         if lease.evaluator_id != db.EID:

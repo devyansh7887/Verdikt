@@ -49,3 +49,14 @@ M3 checkpoint 0bb48e4. Gemini REST adapter with separate strict step and relevan
 - Main database verified 12 open practice assignments, zero step labels and zero provider attempts. Two private invitations for six synthetic cases each. No independent human results. See README for the first assignment. No Phase 3 work. Next gate requires separate authorization.
 
 Implementation HEAD 9bc8d47. Documentation follows as a separate commit. Run git rev-parse HEAD for the current checkout. Local file ranges in .local/PHASE2-CHANGES.md.
+
+## Remaining gates • acceptance before implementation
+Baseline 6aed98d. Developer goal is a reproducible release decision on paired inputs with transparent exclusions. Keep provider off and Groundwork read-only.
+- M5 — independent keyed checks verified against immutable snapshots. Run two local workflows, 12 paired pilot families and 60 distinct paired study families. Verify counts, repeatability and missingness.
+- M6 — hand-check metrics, grouped uncertainty, five baselines, immutable reports, pair navigation, drift and CLI exit codes. Suppress undefined measurements.
+- M7 — offline read-only synthetic walkthrough, browser and accessibility checks, 100 × 50 throughput and queue measurement, restore and fresh install. No external publication, outreach, paid calls or fabricated human labels.
+
+## M5 • signed local experiments
+Two isolated deterministic workflows search CPython symbols and the HTML5 entity catalogue. Equal three-step budgets. Real OTLP exports created 24 pilot and 120 study runs. Signed checks bind revision and span hashes to a local HMAC key. Archive results retain historical status.
+- make test-collect → 4 passed. python -m sdk_examples.collect repeated → zero new exports. 144 completed jobs and 144 valid checks. All exit 0.
+- Pilot 12 paired families, study 60 grouped 30/10/20. No shared families across cohorts. Shared instruction templates limit generalization. No human or language model quality inference.

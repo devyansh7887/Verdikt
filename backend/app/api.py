@@ -162,7 +162,7 @@ async def traces(request: Request) -> Response:
     ):
         raise HTTPException(401, "invalid_ingest_token")
     report = await intake(
-        request, request.headers.get("x-verdikt-capture") == "synthetic"
+        request, request.headers.get("x-verdikt-capture") in ("synthetic","local")
     )
     reply = ExportTraceServiceResponse()
     if report["rejected"]:

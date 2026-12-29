@@ -3,7 +3,7 @@ export PATH := $(CURDIR)/.venv/bin:$(CURDIR)/.local/node/bin:$(PATH)
 export PYTHONPATH := $(CURDIR)/backend:$(CURDIR)
 ifneq (,$(wildcard .env))
 include .env
-export DATABASE_URL REVIEW_TOKEN INGEST_TOKEN
+export DATABASE_URL REVIEW_TOKEN INGEST_TOKEN RECEIPT_KEY
 endif
 .PHONY: setup up migrate smoke archive test-ingest test-worker test-rules test check e2e down
 setup:
@@ -53,3 +53,9 @@ judge-smoke:
 .PHONY: judge-demo
 judge-demo:
 	.venv/bin/python tools/offline_judge.py
+
+.PHONY: collect-local test-collect
+collect-local:
+	.venv/bin/python -m sdk_examples.collect
+test-collect:
+	.venv/bin/pytest -q backend/tests/test_receipts.py backend/tests/test_collect.py

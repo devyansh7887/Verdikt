@@ -13,6 +13,9 @@ INGEST_TOKEN=$(openssl rand -hex 32)
 JUDGE_MODE=off
 EOF
 fi
+if ! grep -q '^RECEIPT_KEY=' .env; then
+  printf '\nRECEIPT_KEY=%s\n' "$(openssl rand -hex 32)" >> .env
+fi
 set -a; source .env; set +a
 p="$PWD/infra/node_modules/@embedded-postgres/darwin-arm64/native/bin"
 if [ ! -f .local/pg/PG_VERSION ]; then
