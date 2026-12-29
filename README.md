@@ -42,15 +42,15 @@ make test check
 WITH_ARCHIVE=1 make e2e
 ```
 
-Omit GROUNDWORK_REPO and WITH_ARCHIVE for offline tests without the archive. Run make smoke before browser tests. Each pytest invocation creates a separate temporary-use schema and exercises v1 then v2 migrations. These schemas remain in local PostgreSQL. The API tests use FastAPI TestClient. The smoke test sends actual network traffic from the Python SDK, receives the child before the root and checks revision 2. Browser tests use Chrome desktop and a 390px viewport. The offline-error test deliberately blocks a request.
+Omit GROUNDWORK_REPO and WITH_ARCHIVE for offline tests without the archive. Run make smoke before browser tests. Each pytest invocation creates a separate temporary-use schema and applies migrations through v6. These schemas remain in local PostgreSQL. The API tests use FastAPI TestClient. The smoke test sends actual network traffic from the Python SDK, receives the child before the root and checks revision 2. Browser tests use Chrome desktop and a 390px viewport. The offline-error test deliberately blocks a request.
 
-The last full gate gave 58 pytest passes and six Playwright passes. Wrong target and exhaustion matched both unique synthetic targets. First errored span matched zero and last errored span matched one. The other fixtures yielded no_failure, insufficient_data, ambiguous and unknown. These are regression checks. They cannot measure human agreement or real-world accuracy.
+The Phase 1 gate gave 58 pytest passes and six Playwright passes. Wrong target and exhaustion matched both unique synthetic targets. First errored span matched zero and last errored span matched one. The other fixtures yielded no_failure, insufficient_data, ambiguous and unknown. These are regression checks. They cannot measure human agreement or real-world accuracy.
 
 ### Container option and boundaries
 
 Docker Compose is supplied but untested locally. Stop native services, provide random distinct hex POSTGRES_PASSWORD, INGEST_TOKEN and REVIEW_TOKEN in .env, then use `docker compose up --build`. It has a separate volume. The container build excludes the private checkout, so use native mode for Groundwork. No Docker socket, host repository mount or inference transport is needed. CI is manual and has not run remotely.
 
-No automatic retention purge. The local DELETE endpoint requires reviewer cookie, matching confirm query, X-Verdikt set to 1 and direct reviewer bearer authorization. Independently imported runtime records remain separate. Signed receipts, public deployment and comparative reporting are outside this milestone. See STATUS.md for checks and next actions.
+No automatic retention purge. The local DELETE endpoint requires reviewer cookie, matching confirm query, X-Verdikt set to 1 and direct reviewer bearer authorization. Independently imported runtime records remain separate. Signed local receipts and comparison reports are available in native mode. Public deployment is pending. See STATUS.md for checks and next actions.
 
 ## Phase 2 • independent review and offline judgment
 
@@ -85,3 +85,27 @@ Paid inference is **off**. Do not run judge-smoke or enable a live worker withou
 Reservations serialize against a UTC daily token ledger and per-trace attempt limit before each call. Validated responses are cached by snapshot, evaluator and request hash. Uncertain usage retains the reservation. A crash before durable recording can still duplicate a paid call. Model responses and trace content remain untrusted. Redaction cannot reliably recognize every secret or answer embedded in prose. Live compatibility and accuracy remain untested.
 
 Run `make test-review test-judge check review-e2e` for the new gates. The isolated browser test creates its own schema and uses loopback ports 5174 and 8011. It never uses the real reviewer codes. The full verification commands and results are in STATUS.md.
+
+## Phases 3 and 4 • local release candidate
+
+After `make up`, run the following in the project root with provider access disabled.
+
+```sh
+make smoke collect-local evaluate-offline
+make test check test-gate
+WITH_REPORTS=1 make e2e review-e2e demo-test
+make benchmark operations
+```
+
+Open [Reports](http://127.0.0.1:5173/#reports) to compare v1 with v2. Select Study and Compare to inspect 60 matched pairs. Choose Scorecard to inspect eligibility and unavailable methods. The [static replay](http://127.0.0.1:5175/) uses only six synthetic examples. Run `make demo` to rebuild it and .local/verdikt-replay.zip. Serve the extracted directory with an HTTP static server. It has no API dependency.
+
+The study measured 29/60 versus 60/60 successful lookup tasks. No independent human labels or live judge results are available. See [release evidence and interview guide](RELEASE.md) for methods, exclusions, limitations, recovery and retention. All generated reports and manifests stay private in .local.
+
+```sh
+bin/verdikt compare --base v1 --candidate v2 --require-all --manifest .local/pilot.json --format json
+bin/verdikt report --manifest .local/study.json --format markdown
+```
+
+The CI pilot marks every pair must-pass using a command-line policy, preserving the original manifest. Exit 0 means the comparison passed, 1 means a known policy failure and 2 means inconclusive. Both 1 and 2 block CI. Study comparisons are exploratory. The generated JSON contains identifiers. Keep it local.
+
+For independent reviewers, `make prepare-review ROUND=2` creates a proposal once at .local/study-review-2.json. Use an unused round number. This includes both versions from every locked family, 40 runs per reviewer. Before importing via the private manifest procedure above, confirm two independent reviewers are ready and have avoided the detailed reports. The import seals these traces until closure. Do not issue yourself a second identity. Never tune against the locked cases.
