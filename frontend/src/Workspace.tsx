@@ -569,6 +569,62 @@ export function Workspace({
               </p>
             )}
           </section>
+          {result?.judge && (
+            <section className="panel">
+              <div className="sectionTitle">
+                <ScanSearch />
+                Judge findings <small>{result.judge.model}</small>
+              </div>
+              <div className="pad">
+                <small>
+                  Evaluator <code>{result.judge.evaluator_id}</code>
+                </small>
+                {!result.judge.findings.length && (
+                  <p>No eligible steps for the judge.</p>
+                )}
+                {result.judge.findings.map((f) => (
+                  <div key={f.span_id} className="judge-finding">
+                    <div className="row">
+                      <a href={runLink(run, f.span_id)}>
+                        {spans.find((s) => s.span_id === f.span_id)?.name ||
+                          f.span_id}{" "}
+                        · {f.span_id.slice(-4)} <ArrowUpRight />
+                      </a>
+                      <b>
+                        {label(f.status)}
+                        {f.category && " · " + label(f.category)}
+                      </b>
+                    </div>
+                    {f.needs_review && (
+                      <p className="gold">
+                        Needs review. Compare this finding with the rule
+                        evidence.
+                      </p>
+                    )}
+                    <p>
+                      {f.error_code && <code>{label(f.error_code)} · </code>}
+                      {f.reason}
+                    </p>
+                    {f.relevance && (
+                      <p>
+                        {label(f.relevance.relevance)} · {f.relevance.reason}
+                      </p>
+                    )}
+                    {f.evidence?.map((e, i) => (
+                      <div key={i} className="quote">
+                        <a href={runLink(run, e.span_id)}>
+                          {e.field} · {e.span_id.slice(-4)} <ArrowUpRight />
+                        </a>
+                        <pre>
+                          <mark>{e.quote}</mark>
+                        </pre>
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
           {result?.stages && (
             <details className="panel pad stages">
               <summary>Stage findings</summary>

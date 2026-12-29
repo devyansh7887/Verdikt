@@ -1,0 +1,158 @@
+{
+  "$defs": {
+    "Entry": {
+      "additionalProperties": false,
+      "properties": {
+        "trace_id": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Trace Id",
+          "type": "string"
+        },
+        "revision": {
+          "minimum": 1,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "family": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Family",
+          "type": "string"
+        },
+        "repository": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Repository",
+          "type": "string"
+        },
+        "target_sha": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Target Sha",
+          "type": "string"
+        },
+        "environment": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Environment",
+          "type": "string"
+        },
+        "check_version": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Check Version",
+          "type": "string"
+        },
+        "repeat": {
+          "minimum": 0,
+          "title": "Repeat",
+          "type": "integer"
+        },
+        "agent_revision": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Agent Revision",
+          "type": "string"
+        },
+        "model_config_id": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Model Config Id",
+          "type": "string"
+        },
+        "capture_profile": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Capture Profile",
+          "type": "string"
+        },
+        "provenance": {
+          "enum": [
+            "historical",
+            "synthetic",
+            "collected"
+          ],
+          "title": "Provenance",
+          "type": "string"
+        },
+        "split": {
+          "enum": [
+            "development",
+            "calibration",
+            "locked"
+          ],
+          "title": "Split",
+          "type": "string"
+        },
+        "exclusion_reason": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Exclusion Reason"
+        }
+      },
+      "required": [
+        "trace_id",
+        "revision",
+        "family",
+        "repository",
+        "target_sha",
+        "environment",
+        "check_version",
+        "repeat",
+        "agent_revision",
+        "model_config_id",
+        "capture_profile",
+        "provenance",
+        "split"
+      ],
+      "title": "Entry",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "round": {
+      "minimum": 1,
+      "title": "Round",
+      "type": "integer"
+    },
+    "selection": {
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Selection",
+      "type": "string"
+    },
+    "reviewers": {
+      "maximum": 100,
+      "minimum": 1,
+      "title": "Reviewers",
+      "type": "integer"
+    },
+    "entries": {
+      "items": {
+        "$ref": "#/$defs/Entry"
+      },
+      "minItems": 1,
+      "title": "Entries",
+      "type": "array"
+    }
+  },
+  "required": [
+    "round",
+    "selection",
+    "reviewers",
+    "entries"
+  ],
+  "title": "Manifest",
+  "type": "object"
+}

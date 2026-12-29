@@ -1,527 +1,324 @@
 {
-  "components": {
-    "schemas": {
-      "Detail": {
-        "additionalProperties": true,
-        "properties": {
-          "agent_version": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Agent Version"
-          },
-          "attribution_state": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Attribution State"
-          },
-          "candidate_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Candidate Id"
-          },
-          "category": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Category"
-          },
-          "completeness": {
-            "title": "Completeness",
-            "type": "string"
-          },
-          "dataset_version": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Dataset Version"
-          },
-          "job_state": {
-            "title": "Job State",
-            "type": "string"
-          },
-          "model": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Model"
-          },
-          "outcome": {
-            "title": "Outcome",
-            "type": "string"
-          },
-          "result": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Result"
-          },
-          "revision": {
-            "title": "Revision",
-            "type": "integer"
-          },
-          "service": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Service"
-          },
-          "span_count": {
-            "title": "Span Count",
-            "type": "integer"
-          },
-          "spans": {
-            "items": {
-              "additionalProperties": true,
-              "type": "object"
-            },
-            "title": "Spans",
-            "type": "array"
-          },
-          "task_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Task Id"
-          },
-          "trace_id": {
-            "title": "Trace Id",
-            "type": "string"
-          }
-        },
-        "required": [
-          "trace_id",
-          "task_id",
-          "service",
-          "agent_version",
-          "model",
-          "dataset_version",
-          "outcome",
-          "revision",
-          "completeness",
-          "span_count",
-          "attribution_state",
-          "category",
-          "candidate_id",
-          "job_state",
-          "spans",
-          "result"
-        ],
-        "title": "Detail",
-        "type": "object"
-      },
-      "Evaluation": {
-        "properties": {
-          "evaluator_id": {
-            "default": "117e2aba01f977a6d48b0ba0840faf7d57e74395c804ffc24b3d8297f2bd881b",
-            "title": "Evaluator Id",
-            "type": "string"
-          },
-          "revision": {
-            "title": "Revision",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "revision"
-        ],
-        "title": "Evaluation",
-        "type": "object"
-      },
-      "HTTPValidationError": {
-        "properties": {
-          "detail": {
-            "items": {
-              "$ref": "#/components/schemas/ValidationError"
-            },
-            "title": "Detail",
-            "type": "array"
-          }
-        },
-        "title": "HTTPValidationError",
-        "type": "object"
-      },
-      "Page": {
-        "properties": {
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/Run"
-            },
-            "title": "Items",
-            "type": "array"
-          },
-          "next_cursor": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Next Cursor"
-          }
-        },
-        "required": [
-          "items",
-          "next_cursor"
-        ],
-        "title": "Page",
-        "type": "object"
-      },
-      "Run": {
-        "additionalProperties": true,
-        "properties": {
-          "agent_version": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Agent Version"
-          },
-          "attribution_state": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Attribution State"
-          },
-          "candidate_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Candidate Id"
-          },
-          "category": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Category"
-          },
-          "completeness": {
-            "title": "Completeness",
-            "type": "string"
-          },
-          "dataset_version": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Dataset Version"
-          },
-          "job_state": {
-            "title": "Job State",
-            "type": "string"
-          },
-          "model": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Model"
-          },
-          "outcome": {
-            "title": "Outcome",
-            "type": "string"
-          },
-          "revision": {
-            "title": "Revision",
-            "type": "integer"
-          },
-          "service": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Service"
-          },
-          "span_count": {
-            "title": "Span Count",
-            "type": "integer"
-          },
-          "task_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Task Id"
-          },
-          "trace_id": {
-            "title": "Trace Id",
-            "type": "string"
-          }
-        },
-        "required": [
-          "trace_id",
-          "task_id",
-          "service",
-          "agent_version",
-          "model",
-          "dataset_version",
-          "outcome",
-          "revision",
-          "completeness",
-          "span_count",
-          "attribution_state",
-          "category",
-          "candidate_id",
-          "job_state"
-        ],
-        "title": "Run",
-        "type": "object"
-      },
-      "ValidationError": {
-        "properties": {
-          "ctx": {
-            "title": "Context",
-            "type": "object"
-          },
-          "input": {
-            "title": "Input"
-          },
-          "loc": {
-            "items": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "integer"
-                }
-              ]
-            },
-            "title": "Location",
-            "type": "array"
-          },
-          "msg": {
-            "title": "Message",
-            "type": "string"
-          },
-          "type": {
-            "title": "Error Type",
-            "type": "string"
-          }
-        },
-        "required": [
-          "loc",
-          "msg",
-          "type"
-        ],
-        "title": "ValidationError",
-        "type": "object"
-      }
-    }
-  },
+  "openapi": "3.1.0",
   "info": {
     "title": "Verdikt \u2022 local evaluation",
     "version": "1.0"
   },
-  "openapi": "3.1.0",
   "paths": {
-    "/api/groundwork": {
+    "/api/reviews/session": {
       "post": {
-        "operationId": "archive_api_groundwork_post",
+        "tags": [
+          "Blind review"
+        ],
+        "summary": "Login",
+        "operationId": "login_api_reviews_session_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Access"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
+            "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
                   "additionalProperties": true,
-                  "title": "Response Archive Api Groundwork Post",
-                  "type": "object"
+                  "type": "object",
+                  "title": "Response Login Api Reviews Session Post"
                 }
               }
-            },
-            "description": "Successful Response"
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
           }
+        }
+      }
+    },
+    "/api/reviews/logout": {
+      "post": {
+        "tags": [
+          "Blind review"
+        ],
+        "summary": "Logout",
+        "operationId": "logout_api_reviews_logout_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Logout Api Reviews Logout Post"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reviews/next": {
+      "get": {
+        "tags": [
+          "Blind review"
+        ],
+        "summary": "Next Review",
+        "operationId": "next_review_api_reviews_next_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Next Review Api Reviews Next Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reviews": {
+      "post": {
+        "tags": [
+          "Blind review"
+        ],
+        "summary": "Record",
+        "operationId": "record_api_reviews_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Submission"
+              }
+            }
+          },
+          "required": true
         },
-        "summary": "Archive"
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Record Api Reviews Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reviews/results": {
+      "get": {
+        "tags": [
+          "Blind review"
+        ],
+        "summary": "Results",
+        "operationId": "results_api_reviews_results_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Results Api Reviews Results Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/session": {
+      "post": {
+        "summary": "Login",
+        "operationId": "login_api_session_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Login Api Session Post"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/healthz": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_healthz_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Health Healthz Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/readyz": {
+      "get": {
+        "summary": "Ready",
+        "operationId": "ready_readyz_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Ready Readyz Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/traces": {
+      "post": {
+        "summary": "Traces",
+        "description": "OTLP HTTP JSON or protobuf. Bearer ingestion token. Optional gzip and X-Verdikt-Capture: synthetic.",
+        "operationId": "traces_v1_traces_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
       }
     },
     "/api/import": {
       "post": {
+        "summary": "Upload",
         "operationId": "upload_api_import_post",
         "parameters": [
           {
-            "in": "query",
             "name": "capture",
+            "in": "query",
             "required": false,
             "schema": {
+              "type": "boolean",
               "default": false,
-              "title": "Capture",
-              "type": "boolean"
+              "title": "Capture"
             }
           }
         ],
         "responses": {
           "200": {
+            "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
+                  "type": "object",
                   "additionalProperties": true,
-                  "title": "Response Upload Api Import Post",
-                  "type": "object"
+                  "title": "Response Upload Api Import Post"
                 }
               }
-            },
-            "description": "Successful Response"
+            }
           },
           "422": {
+            "description": "Validation Error",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
-            },
-            "description": "Validation Error"
+            }
           }
-        },
-        "summary": "Upload"
+        }
       }
     },
-    "/api/jobs/{id}": {
-      "get": {
-        "operationId": "job_api_jobs__id__get",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "title": "Id",
-              "type": "integer"
-            }
-          }
-        ],
+    "/api/groundwork": {
+      "post": {
+        "summary": "Archive",
+        "operationId": "archive_api_groundwork_post",
         "responses": {
           "200": {
+            "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
                   "additionalProperties": true,
-                  "title": "Response Job Api Jobs  Id  Get",
-                  "type": "object"
+                  "type": "object",
+                  "title": "Response Archive Api Groundwork Post"
                 }
               }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
+            }
           }
-        },
-        "summary": "Job"
+        }
       }
     },
     "/api/runs": {
       "get": {
+        "summary": "Runs",
         "operationId": "runs_api_runs_get",
         "parameters": [
           {
-            "in": "query",
             "name": "limit",
+            "in": "query",
             "required": false,
             "schema": {
-              "default": 25,
+              "type": "integer",
               "maximum": 100,
               "minimum": 1,
-              "title": "Limit",
-              "type": "integer"
+              "default": 25,
+              "title": "Limit"
             }
           },
           {
-            "in": "query",
             "name": "cursor",
+            "in": "query",
             "required": false,
             "schema": {
               "anyOf": [
@@ -536,8 +333,8 @@
             }
           },
           {
-            "in": "query",
             "name": "service",
+            "in": "query",
             "required": false,
             "schema": {
               "anyOf": [
@@ -552,8 +349,8 @@
             }
           },
           {
-            "in": "query",
             "name": "model",
+            "in": "query",
             "required": false,
             "schema": {
               "anyOf": [
@@ -568,8 +365,8 @@
             }
           },
           {
-            "in": "query",
             "name": "version",
+            "in": "query",
             "required": false,
             "schema": {
               "anyOf": [
@@ -584,8 +381,8 @@
             }
           },
           {
-            "in": "query",
             "name": "outcome",
+            "in": "query",
             "required": false,
             "schema": {
               "anyOf": [
@@ -605,8 +402,8 @@
             }
           },
           {
-            "in": "query",
             "name": "category",
+            "in": "query",
             "required": false,
             "schema": {
               "anyOf": [
@@ -621,14 +418,14 @@
             }
           },
           {
-            "in": "query",
             "name": "since",
+            "in": "query",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "format": "date-time",
-                  "type": "string"
+                  "type": "string",
+                  "format": "date-time"
                 },
                 {
                   "type": "null"
@@ -638,14 +435,14 @@
             }
           },
           {
-            "in": "query",
             "name": "until",
+            "in": "query",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "format": "date-time",
-                  "type": "string"
+                  "type": "string",
+                  "format": "date-time"
                 },
                 {
                   "type": "null"
@@ -655,13 +452,17 @@
             }
           },
           {
-            "in": "query",
             "name": "review_state",
+            "in": "query",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "const": "unreviewed",
+                  "enum": [
+                    "unreviewed",
+                    "in_review",
+                    "reviewed"
+                  ],
                   "type": "string"
                 },
                 {
@@ -674,93 +475,45 @@
         ],
         "responses": {
           "200": {
+            "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Page"
                 }
               }
-            },
-            "description": "Successful Response"
+            }
           },
           "422": {
+            "description": "Validation Error",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
-            },
-            "description": "Validation Error"
+            }
           }
-        },
-        "summary": "Runs"
+        }
       }
     },
     "/api/runs/{trace}": {
-      "delete": {
-        "operationId": "purge_api_runs__trace__delete",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "trace",
-            "required": true,
-            "schema": {
-              "title": "Trace",
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "confirm",
-            "required": true,
-            "schema": {
-              "title": "Confirm",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Purge Api Runs  Trace  Delete",
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Purge"
-      },
       "get": {
+        "summary": "Detail",
         "operationId": "detail_api_runs__trace__get",
         "parameters": [
           {
-            "in": "path",
             "name": "trace",
+            "in": "path",
             "required": true,
             "schema": {
-              "title": "Trace",
-              "type": "string"
+              "type": "string",
+              "title": "Trace"
             }
           },
           {
-            "in": "query",
             "name": "revision",
+            "in": "query",
             "required": false,
             "schema": {
               "anyOf": [
@@ -775,167 +528,790 @@
             }
           },
           {
-            "in": "query",
             "name": "evaluator",
+            "in": "query",
             "required": false,
             "schema": {
+              "type": "string",
               "default": "117e2aba01f977a6d48b0ba0840faf7d57e74395c804ffc24b3d8297f2bd881b",
-              "title": "Evaluator",
-              "type": "string"
+              "title": "Evaluator"
             }
           }
         ],
         "responses": {
           "200": {
+            "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Detail"
                 }
               }
-            },
-            "description": "Successful Response"
+            }
           },
           "422": {
+            "description": "Validation Error",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
-            },
-            "description": "Validation Error"
+            }
           }
-        },
-        "summary": "Detail"
+        }
+      },
+      "delete": {
+        "summary": "Purge",
+        "operationId": "purge_api_runs__trace__delete",
+        "parameters": [
+          {
+            "name": "trace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Trace"
+            }
+          },
+          {
+            "name": "confirm",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Confirm"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Purge Api Runs  Trace  Delete"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/runs/{trace}/evaluate": {
       "post": {
+        "summary": "Evaluate",
         "operationId": "evaluate_api_runs__trace__evaluate_post",
         "parameters": [
           {
-            "in": "path",
             "name": "trace",
+            "in": "path",
             "required": true,
             "schema": {
-              "title": "Trace",
-              "type": "string"
+              "type": "string",
+              "title": "Trace"
             }
           }
         ],
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/Evaluation"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "202": {
+            "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
+                  "type": "object",
                   "additionalProperties": true,
-                  "title": "Response Evaluate Api Runs  Trace  Evaluate Post",
-                  "type": "object"
+                  "title": "Response Evaluate Api Runs  Trace  Evaluate Post"
                 }
               }
-            },
-            "description": "Successful Response"
+            }
           },
           "422": {
+            "description": "Validation Error",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
-            },
-            "description": "Validation Error"
+            }
           }
-        },
-        "summary": "Evaluate"
+        }
       }
     },
-    "/api/session": {
-      "post": {
-        "operationId": "login_api_session_post",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Login Api Session Post",
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "summary": "Login"
-      }
-    },
-    "/healthz": {
+    "/api/jobs/{id}": {
       "get": {
-        "operationId": "health_healthz_get",
+        "summary": "Job",
+        "operationId": "job_api_jobs__id__get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id"
+            }
+          }
+        ],
         "responses": {
           "200": {
+            "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
+                  "type": "object",
                   "additionalProperties": true,
-                  "title": "Response Health Healthz Get",
-                  "type": "object"
+                  "title": "Response Job Api Jobs  Id  Get"
                 }
               }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "summary": "Health"
-      }
-    },
-    "/readyz": {
-      "get": {
-        "operationId": "ready_readyz_get",
-        "responses": {
-          "200": {
+            }
+          },
+          "422": {
+            "description": "Validation Error",
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Ready Readyz Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
-            },
-            "description": "Successful Response"
+            }
           }
-        },
-        "summary": "Ready"
+        }
       }
-    },
-    "/v1/traces": {
-      "post": {
-        "description": "OTLP HTTP JSON or protobuf. Bearer ingestion token. Optional gzip and X-Verdikt-Capture: synthetic.",
-        "operationId": "traces_v1_traces_post",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            },
-            "description": "Successful Response"
+    }
+  },
+  "components": {
+    "schemas": {
+      "Access": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Token"
           }
         },
-        "summary": "Traces"
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "token"
+        ],
+        "title": "Access"
+      },
+      "Citation": {
+        "properties": {
+          "span_id": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Span Id"
+          },
+          "field": {
+            "type": "string",
+            "enum": [
+              "task",
+              "input",
+              "output",
+              "status",
+              "error_type",
+              "name"
+            ],
+            "title": "Field"
+          },
+          "quote": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Quote"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "span_id",
+          "field",
+          "quote"
+        ],
+        "title": "Citation"
+      },
+      "Detail": {
+        "properties": {
+          "trace_id": {
+            "type": "string",
+            "title": "Trace Id"
+          },
+          "task_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Task Id"
+          },
+          "service": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service"
+          },
+          "agent_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent Version"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "dataset_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dataset Version"
+          },
+          "outcome": {
+            "type": "string",
+            "title": "Outcome"
+          },
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          },
+          "completeness": {
+            "type": "string",
+            "title": "Completeness"
+          },
+          "span_count": {
+            "type": "integer",
+            "title": "Span Count"
+          },
+          "attribution_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attribution State"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "candidate_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidate Id"
+          },
+          "job_state": {
+            "type": "string",
+            "title": "Job State"
+          },
+          "spans": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Spans"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "trace_id",
+          "task_id",
+          "service",
+          "agent_version",
+          "model",
+          "dataset_version",
+          "outcome",
+          "revision",
+          "completeness",
+          "span_count",
+          "attribution_state",
+          "category",
+          "candidate_id",
+          "job_state",
+          "spans",
+          "result"
+        ],
+        "title": "Detail"
+      },
+      "Evaluation": {
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          },
+          "evaluator_id": {
+            "type": "string",
+            "title": "Evaluator Id",
+            "default": "117e2aba01f977a6d48b0ba0840faf7d57e74395c804ffc24b3d8297f2bd881b"
+          }
+        },
+        "type": "object",
+        "required": [
+          "revision"
+        ],
+        "title": "Evaluation"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Label": {
+        "properties": {
+          "span_id": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Span Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "fail",
+              "insufficient_data"
+            ],
+            "title": "Status"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "tool_misuse",
+                  "hallucination",
+                  "retry_exhaustion",
+                  "goal_drift"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Reason",
+            "default": ""
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/Citation"
+            },
+            "type": "array",
+            "maxItems": 4,
+            "title": "Evidence"
+          },
+          "recovery": {
+            "type": "boolean",
+            "title": "Recovery",
+            "default": false
+          },
+          "relevance": {
+            "type": "string",
+            "enum": [
+              "linked",
+              "unrelated",
+              "unclear"
+            ],
+            "title": "Relevance",
+            "default": "unclear"
+          },
+          "environment": {
+            "type": "boolean",
+            "title": "Environment",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "span_id",
+          "status"
+        ],
+        "title": "Label"
+      },
+      "Page": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Run"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "Page"
+      },
+      "Run": {
+        "properties": {
+          "trace_id": {
+            "type": "string",
+            "title": "Trace Id"
+          },
+          "task_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Task Id"
+          },
+          "service": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service"
+          },
+          "agent_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Agent Version"
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "dataset_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dataset Version"
+          },
+          "outcome": {
+            "type": "string",
+            "title": "Outcome"
+          },
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          },
+          "completeness": {
+            "type": "string",
+            "title": "Completeness"
+          },
+          "span_count": {
+            "type": "integer",
+            "title": "Span Count"
+          },
+          "attribution_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attribution State"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "candidate_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidate Id"
+          },
+          "job_state": {
+            "type": "string",
+            "title": "Job State"
+          }
+        },
+        "additionalProperties": true,
+        "type": "object",
+        "required": [
+          "trace_id",
+          "task_id",
+          "service",
+          "agent_version",
+          "model",
+          "dataset_version",
+          "outcome",
+          "revision",
+          "completeness",
+          "span_count",
+          "attribution_state",
+          "category",
+          "candidate_id",
+          "job_state"
+        ],
+        "title": "Run"
+      },
+      "Submission": {
+        "properties": {
+          "trace_id": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Trace Id"
+          },
+          "revision": {
+            "type": "integer",
+            "title": "Revision"
+          },
+          "round": {
+            "type": "integer",
+            "title": "Round"
+          },
+          "rubric_version": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Rubric Version"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "skip",
+              "reveal",
+              "submit"
+            ],
+            "title": "Action"
+          },
+          "step_labels": {
+            "items": {
+              "$ref": "#/components/schemas/Label"
+            },
+            "type": "array",
+            "maxItems": 2000,
+            "title": "Step Labels"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 1000,
+            "title": "Note",
+            "default": ""
+          },
+          "attribution_state": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "candidate",
+                  "ambiguous",
+                  "unresolved",
+                  "insufficient_data",
+                  "unknown",
+                  "no_failure"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attribution State"
+          },
+          "candidate_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidate Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "trace_id",
+          "revision",
+          "round",
+          "rubric_version",
+          "action"
+        ],
+        "title": "Submission"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
       }
     }
   }

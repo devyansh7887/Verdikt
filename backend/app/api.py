@@ -19,7 +19,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import groundwork, ingest
+from . import groundwork, ingest, review
 from .db import EID, engine, merge, snapshot, sql
 
 app = FastAPI(title="Verdikt • local evaluation", version="1.0")
@@ -62,6 +62,7 @@ def guard(req: Request) -> None:
         not in (
             None,
             "http://127.0.0.1:5173",
+            os.getenv("VERDIKT_TEST_ORIGIN"),
             "http://localhost:5173",
             "http://127.0.0.1:8010",
         )
@@ -69,12 +70,25 @@ def guard(req: Request) -> None:
         raise HTTPException(403, "origin_or_csrf")
 
 
+app.include_router(review.router)
+
+# Hide every revision of an assigned trace, including from old explorer sessions.
+VISIBLE = """NOT EXISTS(SELECT 1 FROM reviews rv WHERE rv.trace_id=r.trace_id
+    AND rv.closed_at IS NULL AND NOT rv.training)"""
+
+
+def explorer(request: Request) -> None:
+    guard(request)
+    if request.cookies.get("blind"):
+        raise HTTPException(403, "blind_session")
+
+
 def signature(exp: str) -> str:
     return hmac.digest(secret, exp.encode(), "sha256").hex()
 
 
 def private(req: Request) -> None:
-    guard(req)
+    explorer(req)
     exp, _, sig = req.cookies.get("review", "").partition(".")
     if (
         len(exp) > 12
@@ -91,7 +105,7 @@ auth = [Depends(private)]
 
 @app.post("/api/session")
 def login(request: Request, response: Response) -> dict:
-    guard(request)
+    explorer(request)
     if not secrets.compare_digest(
         request.headers.get("authorization", "").encode(), b"Bearer " + secret
     ):
@@ -241,14 +255,24 @@ def runs(
     category: str | None = None,
     since: datetime | None = None,
     until: datetime | None = None,
-    review_state: Literal["unreviewed"] | None = None,
+    review_state: Literal["unreviewed", "in_review", "reviewed"] | None = None,
 ) -> Page:
     q = (
         "SELECT r.meta,j.state,x.result,coalesce(r.started,-1) AS ts FROM runs r"
         + JOIN
         + " WHERE j.evaluator_id=:e"
     )
+    q += " AND " + VISIBLE
+    state = """CASE WHEN EXISTS(SELECT FROM reviews v WHERE v.trace_id=r.trace_id AND v.revision=r.revision AND v.closed_at IS NULL)
+        THEN 'in_review' WHEN EXISTS(SELECT FROM reviews v WHERE v.trace_id=r.trace_id AND v.revision=r.revision AND v.state='submitted') THEN 'reviewed' ELSE 'unreviewed' END"""
+    q = q.replace(
+        "SELECT r.meta,",
+        "SELECT r.meta || jsonb_build_object('review_state'," + state + ") AS meta,",
+    )
     args: dict = {"e": EID, "n": limit + 1}
+    if review_state:
+        q += " AND (" + state + ")=:review_state"
+        args["review_state"] = review_state
     if cursor:
         try:
             ts, t = base64.urlsafe_b64decode(cursor).decode().split("/")
@@ -290,7 +314,8 @@ def detail(trace: str, revision: int | None = None, evaluator: str = EID) -> Det
             c,
             "SELECT s.meta,j.state,x.result FROM snapshots s"
             + JOIN
-            + " WHERE s.trace_id=:t AND j.evaluator_id=:e AND s.revision=coalesce(:r,(SELECT revision FROM runs WHERE trace_id=:t))",
+            + " WHERE s.trace_id=:t AND j.evaluator_id=:e AND s.revision=coalesce(:r,(SELECT revision FROM runs WHERE trace_id=:t)) AND "
+            + VISIBLE.replace("r.trace_id", "s.trace_id"),
             t=trace,
             e=evaluator,
             r=revision,
@@ -315,7 +340,8 @@ def evaluate(trace: str, request: Evaluation) -> dict:
     with engine.connect() as c:
         row = sql(
             c,
-            "SELECT id,revision FROM jobs JOIN runs USING(trace_id,revision) WHERE trace_id=:t AND evaluator_id=:e",
+            "SELECT id,revision FROM jobs JOIN runs r USING(trace_id,revision) WHERE trace_id=:t AND evaluator_id=:e AND "
+            + VISIBLE,
             t=trace,
             e=request.evaluator_id,
         ).first()
@@ -331,7 +357,8 @@ def job(id: int) -> dict:
     with engine.connect() as c:
         row = sql(
             c,
-            "SELECT id,state,attempts,error,trace_id,revision FROM jobs WHERE id=:id",
+            "SELECT id,state,attempts,error,trace_id,revision FROM jobs r WHERE id=:id AND "
+            + VISIBLE,
             id=id,
         ).first()
     if not row:
@@ -348,6 +375,9 @@ def purge(trace: str, confirm: str, request: Request) -> dict:
     ):
         raise HTTPException(403, "admin_confirmation_required")
     with engine.begin() as c:
+        sql(c, "SELECT 1 FROM runs WHERE trace_id=:t FOR UPDATE", t=trace)
+        if sql(c, "SELECT 1 FROM reviews WHERE trace_id=:t LIMIT 1", t=trace).first():
+            raise HTTPException(409, "frozen_round")
         if not sql(c, "DELETE FROM runs WHERE trace_id=:t", t=trace).rowcount:
             raise HTTPException(404, "missing_trace")
     return {"receipt": uuid.uuid4().hex, "trace_id": trace}

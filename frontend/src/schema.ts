@@ -4,7 +4,7 @@
  */
 
 export interface paths {
-    "/api/groundwork": {
+    "/api/reviews/session": {
         parameters: {
             query?: never;
             header?: never;
@@ -13,15 +13,15 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Archive */
-        post: operations["archive_api_groundwork_post"];
+        /** Login */
+        post: operations["login_api_reviews_session_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/import": {
+    "/api/reviews/logout": {
         parameters: {
             query?: never;
             header?: never;
@@ -30,23 +30,23 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Upload */
-        post: operations["upload_api_import_post"];
+        /** Logout */
+        post: operations["logout_api_reviews_logout_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/jobs/{id}": {
+    "/api/reviews/next": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Job */
-        get: operations["job_api_jobs__id__get"];
+        /** Next Review */
+        get: operations["next_review_api_reviews_next_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -55,42 +55,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/runs": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Runs */
-        get: operations["runs_api_runs_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/runs/{trace}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Detail */
-        get: operations["detail_api_runs__trace__get"];
-        put?: never;
-        post?: never;
-        /** Purge */
-        delete: operations["purge_api_runs__trace__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/runs/{trace}/evaluate": {
+    "/api/reviews": {
         parameters: {
             query?: never;
             header?: never;
@@ -99,8 +64,25 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Evaluate */
-        post: operations["evaluate_api_runs__trace__evaluate_post"];
+        /** Record */
+        post: operations["record_api_reviews_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reviews/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Results */
+        get: operations["results_api_reviews_results_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -178,65 +160,220 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload */
+        post: operations["upload_api_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/groundwork": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Archive */
+        post: operations["archive_api_groundwork_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Runs */
+        get: operations["runs_api_runs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/runs/{trace}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Detail */
+        get: operations["detail_api_runs__trace__get"];
+        put?: never;
+        post?: never;
+        /** Purge */
+        delete: operations["purge_api_runs__trace__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/runs/{trace}/evaluate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Evaluate */
+        post: operations["evaluate_api_runs__trace__evaluate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/jobs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Job */
+        get: operations["job_api_jobs__id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Access */
+        Access: {
+            /** Token */
+            token: string;
+        };
+        /** Citation */
+        Citation: {
+            /** Span Id */
+            span_id: string;
+            /**
+             * Field
+             * @enum {string}
+             */
+            field: "task" | "input" | "output" | "status" | "error_type" | "name";
+            /** Quote */
+            quote: string;
+        };
         /** Detail */
         Detail: {
-            /** Agent Version */
-            agent_version: string | null;
-            /** Attribution State */
-            attribution_state: string | null;
-            /** Candidate Id */
-            candidate_id: string | null;
-            /** Category */
-            category: string | null;
-            /** Completeness */
-            completeness: string;
-            /** Dataset Version */
-            dataset_version: string | null;
-            /** Job State */
-            job_state: string;
-            /** Model */
-            model: string | null;
-            /** Outcome */
-            outcome: string;
-            /** Result */
-            result: {
-                [key: string]: unknown;
-            } | null;
-            /** Revision */
-            revision: number;
+            /** Trace Id */
+            trace_id: string;
+            /** Task Id */
+            task_id: string | null;
             /** Service */
             service: string | null;
+            /** Agent Version */
+            agent_version: string | null;
+            /** Model */
+            model: string | null;
+            /** Dataset Version */
+            dataset_version: string | null;
+            /** Outcome */
+            outcome: string;
+            /** Revision */
+            revision: number;
+            /** Completeness */
+            completeness: string;
             /** Span Count */
             span_count: number;
+            /** Attribution State */
+            attribution_state: string | null;
+            /** Category */
+            category: string | null;
+            /** Candidate Id */
+            candidate_id: string | null;
+            /** Job State */
+            job_state: string;
             /** Spans */
             spans: {
                 [key: string]: unknown;
             }[];
-            /** Task Id */
-            task_id: string | null;
-            /** Trace Id */
-            trace_id: string;
+            /** Result */
+            result: {
+                [key: string]: unknown;
+            } | null;
         } & {
             [key: string]: unknown;
         };
         /** Evaluation */
         Evaluation: {
+            /** Revision */
+            revision: number;
             /**
              * Evaluator Id
              * @default 117e2aba01f977a6d48b0ba0840faf7d57e74395c804ffc24b3d8297f2bd881b
              */
             evaluator_id: string;
-            /** Revision */
-            revision: number;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** Label */
+        Label: {
+            /** Span Id */
+            span_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pass" | "fail" | "insufficient_data";
+            /** Category */
+            category?: ("tool_misuse" | "hallucination" | "retry_exhaustion" | "goal_drift") | null;
+            /**
+             * Reason
+             * @default
+             */
+            reason: string;
+            /** Evidence */
+            evidence?: components["schemas"]["Citation"][];
+            /**
+             * Recovery
+             * @default false
+             */
+            recovery: boolean;
+            /**
+             * Relevance
+             * @default unclear
+             * @enum {string}
+             */
+            relevance: "linked" | "unrelated" | "unclear";
+            /**
+             * Environment
+             * @default false
+             */
+            environment: boolean;
         };
         /** Page */
         Page: {
@@ -247,49 +384,76 @@ export interface components {
         };
         /** Run */
         Run: {
+            /** Trace Id */
+            trace_id: string;
+            /** Task Id */
+            task_id: string | null;
+            /** Service */
+            service: string | null;
             /** Agent Version */
             agent_version: string | null;
-            /** Attribution State */
-            attribution_state: string | null;
-            /** Candidate Id */
-            candidate_id: string | null;
-            /** Category */
-            category: string | null;
-            /** Completeness */
-            completeness: string;
-            /** Dataset Version */
-            dataset_version: string | null;
-            /** Job State */
-            job_state: string;
             /** Model */
             model: string | null;
+            /** Dataset Version */
+            dataset_version: string | null;
             /** Outcome */
             outcome: string;
             /** Revision */
             revision: number;
-            /** Service */
-            service: string | null;
+            /** Completeness */
+            completeness: string;
             /** Span Count */
             span_count: number;
-            /** Task Id */
-            task_id: string | null;
-            /** Trace Id */
-            trace_id: string;
+            /** Attribution State */
+            attribution_state: string | null;
+            /** Category */
+            category: string | null;
+            /** Candidate Id */
+            candidate_id: string | null;
+            /** Job State */
+            job_state: string;
         } & {
             [key: string]: unknown;
         };
+        /** Submission */
+        Submission: {
+            /** Trace Id */
+            trace_id: string;
+            /** Revision */
+            revision: number;
+            /** Round */
+            round: number;
+            /** Rubric Version */
+            rubric_version: string;
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "draft" | "skip" | "reveal" | "submit";
+            /** Step Labels */
+            step_labels?: components["schemas"]["Label"][];
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /** Attribution State */
+            attribution_state?: ("candidate" | "ambiguous" | "unresolved" | "insufficient_data" | "unknown" | "no_failure") | null;
+            /** Candidate Id */
+            candidate_id?: string | null;
+        };
         /** ValidationError */
         ValidationError: {
-            /** Context */
-            ctx?: Record<string, never>;
-            /** Input */
-            input?: unknown;
             /** Location */
             loc: (string | number)[];
             /** Message */
             msg: string;
             /** Error Type */
             type: string;
+            /** Input */
+            input?: unknown;
+            /** Context */
+            ctx?: Record<string, never>;
         };
     };
     responses: never;
@@ -300,7 +464,42 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    archive_api_groundwork_post: {
+    login_api_reviews_session_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Access"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    logout_api_reviews_logout_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -318,6 +517,171 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+        };
+    };
+    next_review_api_reviews_next_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    record_api_reviews_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Submission"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    results_api_reviews_results_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    login_api_session_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    health_healthz_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    ready_readyz_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    traces_v1_traces_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
         };
@@ -355,13 +719,11 @@ export interface operations {
             };
         };
     };
-    job_api_jobs__id__get: {
+    archive_api_groundwork_post: {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                id: number;
-            };
+            path?: never;
             cookie?: never;
         };
         requestBody?: never;
@@ -375,15 +737,6 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -400,7 +753,7 @@ export interface operations {
                 category?: string | null;
                 since?: string | null;
                 until?: string | null;
-                review_state?: "unreviewed" | null;
+                review_state?: ("unreviewed" | "in_review" | "reviewed") | null;
             };
             header?: never;
             path?: never;
@@ -534,11 +887,13 @@ export interface operations {
             };
         };
     };
-    login_api_session_post: {
+    job_api_jobs__id__get: {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                id: number;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -554,68 +909,13 @@ export interface operations {
                     };
                 };
             };
-        };
-    };
-    health_healthz_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
+            /** @description Validation Error */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-        };
-    };
-    ready_readyz_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-        };
-    };
-    traces_v1_traces_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

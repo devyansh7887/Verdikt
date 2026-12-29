@@ -38,3 +38,10 @@ down:
 	bash tools/stop.sh
 verify:
 	.venv/bin/python tools/verify.py
+.PHONY: test-review review-training review-e2e
+test-review:
+	.venv/bin/pytest -q backend/tests/test_review*.py
+review-training:
+	.venv/bin/python -m app.review training
+review-e2e:
+	.venv/bin/python tools/review_e2e.py

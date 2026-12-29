@@ -35,3 +35,8 @@ Start at 4392d45. Developer goal — collect independent evidence-backed labels 
 - Baseline GROUNDWORK_REPO=/Users/devyansh/Desktop/Projects/Groundwork/groundwork WITH_ARCHIVE=1 make test check e2e verify exited 0. 58 pytest, six Chrome, 50 historical runs. Log .local/p2-baseline.log.
 - M3 must isolate two reviewers, lock the local pass, validate exact evidence, reject stale and duplicate writes, freeze task families and export immutable disagreements. Test the full user flow on disposable synthetic records only.
 - M4 must enforce opt-in and budget before every attempt, preserve provenance, validate bounded local and retrospective schemas, reject leaks, handle provider failures and keep the rule baseline intact. Test offline with explicit fakes only.
+
+## M3 • blind review
+Migration v3, grouped manifest import, independent scoped invitations, versioned rubric, drafts, literal quotes, separate outcome reveal, immutable submissions, disagreements and hashed export. The ordinary explorer hides non-practice assignments while the round is open. Public synthetic examples remain accessible outside blind sessions. Never use these for independent research.
+- make test-review → 2 passed, including cross-session access, sealed outcomes, tampering, stale writes, split leakage, export integrity and disagreement. make review-e2e → 1 passed (4.4s), synthetic only, two browser contexts at desktop and 390px. Initial Vite lock fixed by running the isolated server with --bypass-lock. make check passed. Exit 0.
+- Use make review-training after smoke. Invitations are private under .local. No user labels entered. Review evaluation is self-checked after subagent interruption.

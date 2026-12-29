@@ -770,3 +770,46 @@ dialog .primary {
     grid-template-columns: 94px minmax(0, 1fr);
   }
 }
+.local.warn:before {
+  background: #bd660e;
+}
+.review-link {
+  font-size: 13px;
+  font-weight: 550;
+  color: #3f4c65;
+}
+.judge-finding {
+  border-top: 1px solid var(--edge);
+  padding-top: 16px;
+  margin-top: 16px;
+}
+@media (max-width: 680px) {
+  header .row {
+    gap: 10px;
+  }
+  nav button,
+  nav > svg {
+    display: none;
+  }
+}
+@media (max-width: 480px) {
+  .review-link svg,
+  nav a svg {
+    display: none;
+  }
+  header .row {
+    gap: 8px;
+  }
+  nav {
+    padding-left: 8px;
+  }
+  .review-link {
+    font-size: 12px;
+  }
+}
+@media (max-width: 380px) {
+  header .brand {
+    font-size: 0;
+    gap: 0;
+  }
+}

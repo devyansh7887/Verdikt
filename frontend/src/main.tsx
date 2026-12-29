@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { createRoot } from "react-dom/client";
+
 import {
   ArrowLeft,
   ArrowRight,
@@ -8,6 +8,7 @@ import {
   Copy,
   FileUp,
   Layers3,
+  ClipboardCheck,
   RefreshCw,
   Search,
   Upload,
@@ -25,9 +26,44 @@ import {
   archive,
 } from "./data";
 import { Workspace, Badge } from "./Workspace";
-import "@fontsource-variable/inter/index.css";
-import "./style.css";
 
+function JudgeStatus() {
+  const [health, setHealth] = useState<{
+    judge: string;
+    judge_reason?: string;
+    judge_ready: boolean;
+  }>();
+  useEffect(() => {
+    const read = () =>
+      fetch("/readyz")
+        .then((r) => (r.ok ? r.json() : undefined))
+        .then(setHealth)
+        .catch(() => setHealth(undefined));
+    void read();
+    const timer = window.setInterval(read, 30000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return (
+    <small
+      role="status"
+      className={
+        "local" +
+        (health
+          ? health.judge === "off" || health.judge_ready
+            ? ""
+            : " warn"
+          : " warn")
+      }
+    >
+      Local · Judge{" "}
+      {health?.judge_ready
+        ? "ready"
+        : health?.judge === "off"
+          ? "off"
+          : label(health?.judge_reason || "unavailable")}
+    </small>
+  );
+}
 function Import({
   close,
   refresh,
@@ -267,7 +303,7 @@ function Explorer({
     </>
   );
 }
-function App() {
+export default function App() {
   const [hash, route] = useState(location.hash);
   const [runs, list] = useState<Run[]>();
   const [detail, show] = useState<Detail>();
@@ -279,6 +315,7 @@ function App() {
   const refresh = () => reload((v) => v + 1);
   useEffect(() => {
     const navigate = () => {
+      if (location.hash.startsWith("#review")) return;
       route(location.hash);
       copy(false);
       if (location.hash === "#runs") refresh();
@@ -378,7 +415,11 @@ function App() {
               </>
             )}
           </nav>
-          <small className="local">Local · Judge off</small>
+          <JudgeStatus />
+          <a className="review-link" href="#review" aria-label="Blind review">
+            <ClipboardCheck />
+            Review
+          </a>
           <button className="primary" onClick={() => open(true)}>
             <Upload />
             Import trace
@@ -422,4 +463,3 @@ function App() {
     </>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);

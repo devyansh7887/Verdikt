@@ -1,0 +1,197 @@
+.review-heading,
+.rubric summary,
+.blind .check,
+.citation,
+.decisions button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.review-heading {
+  font-weight: 560;
+  color: #45516a;
+  font-size: 13px;
+}
+.blind {
+  padding-bottom: 70px;
+}
+.blind .hero {
+  padding-bottom: 20px;
+}
+.blind .rubric {
+  padding: 14px 18px;
+  margin-bottom: 16px;
+  color: #405170;
+  line-height: 1.6;
+}
+.blind .rubric li + li {
+  margin-top: 7px;
+}
+.blind .access {
+  max-width: 420px;
+  margin: 9vh auto;
+}
+.review-grid {
+  display: grid;
+  grid-template-columns: minmax(248px, 28%) minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+.review-grid aside {
+  position: sticky;
+  top: 18px;
+}
+.decisions {
+  max-height: 55vh;
+  overflow: auto;
+  padding: 10px;
+}
+.decisions button {
+  width: 100%;
+  text-align: left;
+  border-radius: 7px;
+  padding: 12px 10px;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+.decisions button:hover {
+  background: #f7f8fa;
+}
+.decisions button[aria-current="true"] {
+  background: var(--pale);
+  color: var(--blue);
+}
+.decisions small {
+  margin-left: auto;
+  font-size: 11px;
+}
+.blind button:disabled {
+  cursor: not-allowed;
+}
+.blind .toggle button:disabled {
+  opacity: 1;
+}
+.blind label {
+  display: block;
+  font-size: 13px;
+  font-weight: 540;
+  margin: 16px 0;
+}
+.blind textarea,
+.blind input[type="password"],
+.blind select {
+  width: 100%;
+  max-width: none;
+  display: block;
+  font:
+    400 14px/1.45 "Inter Variable",
+    sans-serif;
+  color: inherit;
+  background: #fff;
+  border: 1px solid #d7dde8;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-top: 7px;
+  resize: vertical;
+}
+.blind .excerpt textarea {
+  background: #f5f7fb;
+  border-color: #edf0f5;
+  font:
+    13px/1.45 Menlo,
+    monospace;
+  overflow-wrap: anywhere;
+  min-height: 43px;
+}
+.blind .excerpt .row {
+  font-size: 12px;
+}
+.blind .excerpt b {
+  font-weight: 550;
+  color: #49566d;
+}
+.blind .excerpt {
+  min-width: 0;
+  margin-top: 15px;
+}
+.blind .field-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 16px;
+}
+.blind .prerequisite {
+  margin-top: 16px;
+}
+.blind .citation {
+  padding-top: 10px;
+  justify-content: space-between;
+}
+.blind pre {
+  margin: 5px 0;
+}
+.blind .next {
+  margin-top: 15px;
+  font-weight: 530;
+}
+.blind .controls {
+  margin-top: 16px;
+  justify-content: flex-end;
+}
+.blind .controls button:first-child {
+  margin-right: auto;
+}
+.blind .review-error {
+  position: sticky;
+  bottom: 16px;
+  box-shadow: 0 2px 10px #18234520;
+}
+@media (max-width: 850px) {
+  .review-grid {
+    display: block;
+  }
+  .review-grid aside {
+    position: static;
+    margin-bottom: 16px;
+  }
+  .decisions {
+    max-height: 166px;
+  }
+  .decisions button {
+    padding: 9px;
+  }
+  .blind .note {
+    display: none;
+  }
+  .blind .hero small {
+    margin-top: 8px;
+  }
+}
+@media (max-width: 540px) {
+  .review-heading {
+    font-size: 12px;
+  }
+  .review-heading svg {
+    display: none;
+  }
+  .blind .field-pair {
+    display: block;
+  }
+  .blind .toggle button {
+    font-size: 12px;
+  }
+  .blind .excerpt textarea {
+    font-size: 12px;
+  }
+  .blind .controls {
+    gap: 6px;
+  }
+  .blind .controls button {
+    font-size: 12px;
+  }
+  .blind .controls svg {
+    display: none;
+  }
+  .blind .controls .primary {
+    padding: 0 6px;
+  }
+}

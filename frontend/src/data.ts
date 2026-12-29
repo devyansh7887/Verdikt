@@ -65,6 +65,20 @@ export interface Detail extends Run {
     category?: string;
     reason: string;
     verdicts: Verdict[];
+    judge?: {
+      model: string;
+      evaluator_id: string;
+      findings: {
+        span_id: string;
+        status: string;
+        category?: string | null;
+        reason: string;
+        error_code?: string | null;
+        needs_review: boolean;
+        evidence: Verdict["evidence"];
+        relevance?: { relevance: string; reason: string } | null;
+      }[];
+    };
     stages: Record<
       string,
       {
