@@ -1,0 +1,53 @@
+{
+  "wrong-target": {
+    "trace_id": "00000000000000000000000000000001",
+    "span_count": 5,
+    "attribution_state": "candidate",
+    "candidate_id": "0000000000000003",
+    "alternatives": [],
+    "category": "tool_misuse"
+  },
+  "recovered": {
+    "trace_id": "00000000000000000000000000000002",
+    "span_count": 5,
+    "attribution_state": "no_failure",
+    "candidate_id": null,
+    "alternatives": [],
+    "category": null
+  },
+  "missing-content": {
+    "trace_id": "00000000000000000000000000000003",
+    "span_count": 5,
+    "attribution_state": "insufficient_data",
+    "candidate_id": null,
+    "alternatives": [],
+    "category": null
+  },
+  "parallel": {
+    "trace_id": "00000000000000000000000000000004",
+    "span_count": 4,
+    "attribution_state": "ambiguous",
+    "candidate_id": null,
+    "alternatives": [
+      "0000000000000002",
+      "0000000000000003"
+    ],
+    "category": null
+  },
+  "unknown": {
+    "trace_id": "00000000000000000000000000000005",
+    "span_count": 5,
+    "attribution_state": "unknown",
+    "candidate_id": null,
+    "alternatives": [],
+    "category": null
+  },
+  "exhaustion": {
+    "trace_id": "00000000000000000000000000000006",
+    "span_count": 5,
+    "attribution_state": "candidate",
+    "candidate_id": "0000000000000004",
+    "alternatives": [],
+    "category": "retry_exhaustion"
+  }
+}

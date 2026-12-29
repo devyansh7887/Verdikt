@@ -1,0 +1,23 @@
+{
+  "revision": "b91ab7d8a241d04172f8a6e4b4c4bc75bcdacd54",
+  "sources": {
+    "data/1.5b.trace.jsonl": {
+      "records": 256,
+      "trace_ids": 25,
+      "sha256": "2e1164d51bb4eba1140401d0bec2eeb572e1f7b5f50c044925e5af6cb94dacfe"
+    },
+    "data/7b.trace.jsonl": {
+      "records": 246,
+      "trace_ids": 25,
+      "sha256": "3b5211ff52350db7772e6d5416a74416f56ec46672cc51b61dcac0e5f72ceb28"
+    },
+    "runtime.trace.jsonl": {
+      "records": 49,
+      "trace_ids": 49,
+      "sha256": "cf083f17108e211a14841f903b48a2ad3ac3754e8591522b8da80641647a55d8"
+    }
+  },
+  "runtime_records": 49,
+  "paired_tasks": 25,
+  "solver_runs": 50
+}

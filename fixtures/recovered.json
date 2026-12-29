@@ -1,0 +1,338 @@
+{
+  "resourceSpans": [
+    {
+      "resource": {
+        "attributes": [
+          {
+            "key": "service.name",
+            "value": {
+              "stringValue": "synthetic-agent"
+            }
+          }
+        ]
+      },
+      "scopeSpans": [
+        {
+          "scope": {
+            "name": "verdikt-fixtures"
+          },
+          "spans": [
+            {
+              "traceId": "00000000000000000000000000000002",
+              "spanId": "0000000000000004",
+              "name": "submit",
+              "kind": 1,
+              "startTimeUnixNano": "1800000002040000000",
+              "endTimeUnixNano": "1800000002053000000",
+              "attributes": [
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "execute_tool"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.name",
+                  "value": {
+                    "stringValue": "submit"
+                  }
+                },
+                {
+                  "key": "verdikt.stage",
+                  "value": {
+                    "stringValue": "reason"
+                  }
+                },
+                {
+                  "key": "verdikt.depends_on",
+                  "value": {
+                    "arrayValue": {
+                      "values": [
+                        {
+                          "stringValue": "0000000000000003"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.call.arguments",
+                  "value": {
+                    "stringValue": "{\"path\": \"a.py\"}"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.call.result",
+                  "value": {
+                    "stringValue": "bundle from edit"
+                  }
+                }
+              ],
+              "status": {
+                "code": 1
+              },
+              "parentSpanId": "0000000000000001"
+            },
+            {
+              "traceId": "00000000000000000000000000000002",
+              "spanId": "0000000000000003",
+              "name": "edit",
+              "kind": 1,
+              "startTimeUnixNano": "1800000002022000000",
+              "endTimeUnixNano": "1800000002031000000",
+              "attributes": [
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "execute_tool"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.name",
+                  "value": {
+                    "stringValue": "edit"
+                  }
+                },
+                {
+                  "key": "verdikt.stage",
+                  "value": {
+                    "stringValue": "reason"
+                  }
+                },
+                {
+                  "key": "verdikt.depends_on",
+                  "value": {
+                    "arrayValue": {
+                      "values": [
+                        {
+                          "stringValue": "0000000000000005"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.call.arguments",
+                  "value": {
+                    "stringValue": "{\"path\": \"a.py\"}"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.call.result",
+                  "value": {
+                    "stringValue": "changed"
+                  }
+                }
+              ],
+              "status": {
+                "code": 1
+              },
+              "parentSpanId": "0000000000000001"
+            },
+            {
+              "traceId": "00000000000000000000000000000002",
+              "spanId": "0000000000000005",
+              "name": "read",
+              "kind": 1,
+              "startTimeUnixNano": "1800000002011000000",
+              "endTimeUnixNano": "1800000002019000000",
+              "attributes": [
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "execute_tool"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.name",
+                  "value": {
+                    "stringValue": "read"
+                  }
+                },
+                {
+                  "key": "verdikt.stage",
+                  "value": {
+                    "stringValue": "reason"
+                  }
+                },
+                {
+                  "key": "verdikt.depends_on",
+                  "value": {
+                    "arrayValue": {
+                      "values": []
+                    }
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.call.arguments",
+                  "value": {
+                    "stringValue": "{\"path\": \"a.py\"}"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.call.result",
+                  "value": {
+                    "stringValue": "line 1 found"
+                  }
+                },
+                {
+                  "key": "verdikt.retry_group",
+                  "value": {
+                    "stringValue": "read-a"
+                  }
+                },
+                {
+                  "key": "verdikt.attempt",
+                  "value": {
+                    "intValue": "2"
+                  }
+                },
+                {
+                  "key": "verdikt.max_attempts",
+                  "value": {
+                    "intValue": "3"
+                  }
+                }
+              ],
+              "status": {
+                "code": 1
+              },
+              "parentSpanId": "0000000000000001"
+            },
+            {
+              "traceId": "00000000000000000000000000000002",
+              "spanId": "0000000000000002",
+              "name": "read",
+              "kind": 1,
+              "startTimeUnixNano": "1800000002001000000",
+              "endTimeUnixNano": "1800000002009000000",
+              "attributes": [
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "execute_tool"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.name",
+                  "value": {
+                    "stringValue": "read"
+                  }
+                },
+                {
+                  "key": "verdikt.stage",
+                  "value": {
+                    "stringValue": "reason"
+                  }
+                },
+                {
+                  "key": "verdikt.depends_on",
+                  "value": {
+                    "arrayValue": {
+                      "values": []
+                    }
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.call.arguments",
+                  "value": {
+                    "stringValue": "{\"path\": \"a.py\"}"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.call.result",
+                  "value": {
+                    "stringValue": "timeout"
+                  }
+                },
+                {
+                  "key": "verdikt.retry_group",
+                  "value": {
+                    "stringValue": "read-a"
+                  }
+                },
+                {
+                  "key": "verdikt.attempt",
+                  "value": {
+                    "intValue": "1"
+                  }
+                },
+                {
+                  "key": "verdikt.max_attempts",
+                  "value": {
+                    "intValue": "3"
+                  }
+                },
+                {
+                  "key": "error.type",
+                  "value": {
+                    "stringValue": "timeout"
+                  }
+                }
+              ],
+              "status": {
+                "code": 2
+              },
+              "parentSpanId": "0000000000000001"
+            },
+            {
+              "traceId": "00000000000000000000000000000002",
+              "spanId": "0000000000000001",
+              "name": "agent",
+              "kind": 1,
+              "startTimeUnixNano": "1800000002000000000",
+              "endTimeUnixNano": "1800000002100000000",
+              "attributes": [
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "invoke_agent"
+                  }
+                },
+                {
+                  "key": "verdikt.task",
+                  "value": {
+                    "stringValue": "Edit only a.py"
+                  }
+                },
+                {
+                  "key": "verdikt.agent_version",
+                  "value": {
+                    "stringValue": "fixture-v1"
+                  }
+                },
+                {
+                  "key": "verdikt.task_id",
+                  "value": {
+                    "stringValue": "synthetic-2"
+                  }
+                },
+                {
+                  "key": "verdikt.outcome",
+                  "value": {
+                    "stringValue": "pass"
+                  }
+                },
+                {
+                  "key": "verdikt.check_id",
+                  "value": {
+                    "stringValue": "fixture-check"
+                  }
+                },
+                {
+                  "key": "verdikt.dataset_version",
+                  "value": {
+                    "stringValue": "synthetic-v1"
+                  }
+                }
+              ],
+              "status": {
+                "code": 1
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
