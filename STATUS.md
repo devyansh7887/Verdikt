@@ -29,3 +29,9 @@ Limitations and next gate
 - Trusted local Vite session exchange. No remote authentication. Redaction is heuristic. Historical importer requires a local pinned checkout. No physical mobile or Compose/remote CI execution. No automated retention or arbitrary JSONL ingestion.
 - Restart with make down then make up. Run make verify. See README.md for commands and evidence links.
 - Stop here. With separate Phase 2 approval, freeze the rubric, split by task family, then add M3 blind review and immutable label export before M4 offline judge contract tests. Keep inference disabled until authorized.
+
+## Phase 2 acceptance before build
+Start at 4392d45. Developer goal — collect independent evidence-backed labels before revealing the recorded outcome, and reject unreliable judge responses before publication. Baseline is the unchanged M2 evaluator. Local only, no authorized paid inference.
+- Baseline GROUNDWORK_REPO=/Users/devyansh/Desktop/Projects/Groundwork/groundwork WITH_ARCHIVE=1 make test check e2e verify exited 0. 58 pytest, six Chrome, 50 historical runs. Log .local/p2-baseline.log.
+- M3 must isolate two reviewers, lock the local pass, validate exact evidence, reject stale and duplicate writes, freeze task families and export immutable disagreements. Test the full user flow on disposable synthetic records only.
+- M4 must enforce opt-in and budget before every attempt, preserve provenance, validate bounded local and retrospective schemas, reject leaks, handle provider failures and keep the rule baseline intact. Test offline with explicit fakes only.
