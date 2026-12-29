@@ -12,3 +12,7 @@ Native PostgreSQL 17.12 at 127.0.0.1:55432, Python 3.12.12, Node 22.16.0. Privat
 - SDK HTTP protobuf → 2 spans at revision 2. Replayed each JSON fixture twice without revision changes.
 - Independent review caught private analysis leakage, invalid kinds/envelope arrays, missing timestamps and over-redacted Git versions. Fixed and covered. Revision test originally expected old job to stay pending. Corrected it to require superseded and exact unchanged historical data.
 - Local trusted single-user setup. Compose supplied but unavailable for execution. Next checkpoint verifies attribution, worker and browser.
+
+## M2 • investigation checkpoint
+M1 0a7d739. Worker polls SKIP LOCKED with 60s leases and 20s renewal. Judgment disabled, transparent rules only. Use make test-worker (9 passed), make test-rules (23 passed), make check (Ruff clean, mypy 16 files, strict Vite build) and WITH_ARCHIVE=1 make e2e (6 passed in Chrome at desktop and 390px). All exited 0. Screenshots under .local. Synthetic fixtures only, 2/2 unique targets matched vs first-error 0/2 and last-error 1/2. In-memory evaluation over 600 calls p50 18.29 µs, p95 22.04 µs. No provider calls or cost. No quality claim on real runs.
+Historical outcomes 1 pass, 5 failed with insufficient data, 44 unknown. No eligible held-out runs. Next action is a clean installation and gate replay.

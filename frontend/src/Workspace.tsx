@@ -1,0 +1,595 @@
+import { useEffect, useState } from "react";
+import {
+  ArrowDownRight,
+  ArrowUpRight,
+  Box,
+  Check,
+  ChevronRight,
+  CircleCheck,
+  CircleDashed,
+  CircleHelp,
+  CircleX,
+  Clock3,
+  FileSearch,
+  GitCommitHorizontal,
+  GitFork,
+  History,
+  Layers,
+  ListTree,
+  RotateCcw,
+  ScanSearch,
+  TriangleAlert,
+  X,
+} from "lucide-react";
+import {
+  Run,
+  Detail,
+  Span,
+  Verdict,
+  title,
+  duration,
+  label,
+  runLink,
+  archive,
+  synthetic,
+} from "./data";
+const tone = (status: string) =>
+  ["fail", "error", "regression_failed"].includes(status)
+    ? "red"
+    : ["pass", "ok", "verified", "no_failure"].includes(status)
+      ? "green"
+      : "gold";
+function Status({ status }: { status: string }) {
+  const Icon =
+    tone(status) === "red"
+      ? CircleX
+      : tone(status) === "green"
+        ? CircleCheck
+        : CircleDashed;
+  return <Icon className={tone(status)} aria-label={label(status)} />;
+}
+export function Badge({ status }: { status: string }) {
+  return (
+    <span className={"badge " + tone(status)}>
+      <Status status={status} />
+      {{
+        fail: "Failed",
+        pass: "Passed",
+        ok: "Execution OK",
+        error: "Execution error",
+      }[status] || label(status)}
+    </span>
+  );
+}
+function Timeline({
+  run,
+  current,
+  select,
+}: {
+  run: Detail;
+  current: string;
+  select: () => void;
+}) {
+  const { spans, check, result } = run;
+  const children = new Map<string, Span[]>();
+  const ids = new Set(spans.map((s) => s.span_id));
+  const sorted = spans.slice().sort(
+    (a, b) =>
+      (a.ordinal || 0) - (b.ordinal || 0) ||
+      String(a.start_ns || "")
+        .padStart(20, "0")
+        .localeCompare(String(b.start_ns || "").padStart(20, "0")) ||
+      a.span_id.localeCompare(b.span_id),
+  );
+  for (const s of sorted) {
+    const key = s.parent_id && ids.has(s.parent_id) ? s.parent_id : "";
+    children.set(key, [...(children.get(key) || []), s]);
+  }
+  const nodes: { s: Span; depth: number }[] = [];
+  function walk(id: string, depth: number) {
+    for (const s of children.get(id) || []) {
+      nodes.push({ s, depth });
+      walk(s.span_id, depth + 1);
+    }
+  }
+  walk("", 0);
+  return (
+    <section className="panel timeline">
+      <div className="sectionTitle">
+        <ListTree /> Execution timeline <small>{spans.length} spans</small>
+      </div>
+      <div className="tree">
+        {nodes.map(({ s, depth }) => {
+          const v = result?.verdicts.find((v) => v.span_id === s.span_id);
+          return (
+            <a
+              key={s.span_id}
+              onClick={select}
+              href={runLink(run, s.span_id)}
+              aria-current={current === s.span_id}
+              style={{ paddingLeft: 12 + Math.min(depth, 5) * 15 }}
+            >
+              {depth > 0 && <i className="branch" />}
+              {v?.recovered || s.recovered_by ? (
+                <RotateCcw className="gold" aria-label="Recovered" />
+              ) : (
+                <Status status={v?.category ? "fail" : s.status} />
+              )}
+              <code>{s.name}</code>
+              {v?.recovered || s.recovered_by ? (
+                <small className="gold">Recovered</small>
+              ) : (
+                <small>{duration(s.duration_ms)}</small>
+              )}
+            </a>
+          );
+        })}
+      </div>
+      {archive(run) && (
+        <>
+          <div className="note">
+            <History />
+            Nested by parent. Siblings are listed in completion order. Start
+            times unavailable.
+          </div>
+          <div className="runtime">
+            <div className="eyebrow">Runtime report</div>
+            <a
+              onClick={select}
+              aria-current={current === "check"}
+              href={runLink(run, "check")}
+            >
+              <Status status={run.outcome} />
+              <code>
+                {check?.runtime_span_id
+                  ? "checks.independent"
+                  : "Outcome record"}
+              </code>
+              <ChevronRight />
+            </a>
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
+function Matrix({ run }: { run: Detail }) {
+  const check = run.check!;
+  const rows = [
+    ["Before", check.before],
+    ["Reference fix", check.accepted],
+    ["Candidate", check.after],
+  ] as const;
+  const max = Math.max(...rows.map(([, r]) => r?.vector?.length || 0));
+  if (!max) return <p>No test vectors were recorded for this run.</p>;
+  return (
+    <div className="matrix">
+      <div className="row">
+        <strong>Regression checks</strong>
+        <small>Tests passed</small>
+      </div>
+      {rows.map(([name, r]) => (
+        <div className="vector" key={name}>
+          <span>{name}</span>
+          <div>
+            {r?.vector
+              ? [...r.vector].map((v, i) => (
+                  <i
+                    title={"Test " + (i + 1) + " · " + v}
+                    key={i}
+                    className={"cell " + v}
+                  >
+                    {v === "F" ? <X /> : v === "P" ? <Check /> : v}
+                  </i>
+                ))
+              : "Unavailable"}
+          </div>
+          <code>
+            {r?.vector
+              ? [...r.vector].filter((v) => v === "P").length +
+                " / " +
+                r.vector.length
+              : "—"}
+          </code>
+        </div>
+      ))}
+      <small>Each column is one test in the archived report.</small>
+    </div>
+  );
+}
+function RecordView({ data }: { data: unknown }) {
+  return (
+    <details>
+      <summary>View recorded fields</summary>
+      <pre>{JSON.stringify(data, null, 2)}</pre>
+    </details>
+  );
+}
+function CheckView({ run }: { run: Detail }) {
+  const c = run.check;
+  if (!c) return <p>No runtime report.</p>;
+  return (
+    <>
+      <div className="sectionTitle">
+        <FileSearch />
+        Evidence <small>Historical report · Unsigned</small>
+      </div>
+      <div className="pad">
+        <div className="row">
+          <h2>{run.check_id || "Outcome record"}</h2>
+          <Badge status={c.status || "unknown"} />
+        </div>
+        {c.path && (
+          <p>
+            <code>{c.path}</code>
+          </p>
+        )}
+        <Matrix run={run} />
+        <dl>
+          {c.runtime_span_id && (
+            <>
+              <dt>Runtime span</dt>
+              <dd>{c.runtime_span_id}</dd>
+            </>
+          )}
+          {c.patch_sha256 && (
+            <>
+              <dt>Patch SHA-256</dt>
+              <dd>{c.patch_sha256}</dd>
+            </>
+          )}
+          <dt>Task ID</dt>
+          <dd>{run.task_id}</dd>
+        </dl>
+        <RecordView data={c} />
+      </div>
+    </>
+  );
+}
+function SpanView({
+  run,
+  span: s,
+  v,
+}: {
+  run: Detail;
+  span: Span;
+  v?: Verdict;
+}) {
+  const parents = (s.depends_on || []).concat(
+    ...(s.dependencies || []).map((name) =>
+      run.spans.filter((p) => p.name === name).map((p) => p.span_id),
+    ),
+  );
+  const linked = (id: string) => {
+    const item = run.spans.find((p) => p.span_id === id);
+    return item ? (
+      <a className="chip" href={runLink(run, id)} key={id}>
+        <ArrowDownRight />
+        {item.name} · {id.slice(-4)}
+      </a>
+    ) : (
+      <code key={id}>Missing {id}</code>
+    );
+  };
+  return (
+    <>
+      <div className="sectionTitle">
+        <FileSearch />
+        Span evidence<small>{s.span_id}</small>
+      </div>
+      <div className="pad">
+        <div className="row">
+          <h2>{s.name}</h2>
+          <Badge status={s.status} />
+        </div>
+        {v && (
+          <p>
+            <b>{v.recovered ? "Recovered" : label(v.category || v.status)}</b> ·{" "}
+            {v.reason}
+          </p>
+        )}
+        {v?.recovered_by && <>Recovery {linked(v.recovered_by)}</>}
+        {v?.evidence.map((e, i) => {
+          const source = run.spans.find((p) => p.span_id === e.span_id);
+          const value = source?.[e.field as keyof Span];
+          const content = typeof value === "string" ? value : e.quote;
+          const j = [...content].slice(0, e.start).join("").length;
+          return (
+            <div className="quote" key={i}>
+              <a href={runLink(run, e.span_id)}>
+                {source?.name} / {e.field}
+                <ArrowUpRight />
+              </a>
+              <pre>
+                {content.slice(j, j + e.quote.length) === e.quote ? (
+                  <>
+                    {content.slice(0, j)}
+                    <mark>{e.quote}</mark>
+                    {content.slice(j + e.quote.length)}
+                  </>
+                ) : (
+                  e.quote
+                )}
+              </pre>
+            </div>
+          );
+        })}
+        {v?.path && v.path.length > 1 && (
+          <>
+            <h3>Path to output</h3>
+            {v.path.map(linked)}
+          </>
+        )}
+        <dl>
+          <dt>Duration</dt>
+          <dd>{duration(s.duration_ms)}</dd>
+          {s.local_outcome && (
+            <>
+              <dt>Local outcome</dt>
+              <dd>{s.local_outcome}</dd>
+            </>
+          )}
+          {s.error_type && (
+            <>
+              <dt>Error</dt>
+              <dd>{s.error_type}</dd>
+            </>
+          )}
+          {s.parent_id && (
+            <>
+              <dt>Parent</dt>
+              <dd>{linked(s.parent_id)}</dd>
+            </>
+          )}
+          {!!s.dependencies?.length && (
+            <>
+              <dt>Prerequisites</dt>
+              <dd>{s.dependencies.join(", ")}</dd>
+            </>
+          )}
+          {parents.length > 0 && (
+            <>
+              <dt>{archive(run) ? "Matching stages" : "Depends on"}</dt>
+              <dd>{parents.map(linked)}</dd>
+            </>
+          )}
+        </dl>
+        {[
+          ["Task", s.task],
+          ["Input", s.input],
+          ["Output", s.output],
+        ].map(([k, val]) =>
+          val ? (
+            <div key={k}>
+              <h3>{k}</h3>
+              <pre>{typeof val === "string" ? val : JSON.stringify(val)}</pre>
+            </div>
+          ) : null,
+        )}
+        {!s.input && !s.output && <p>No input or output content captured.</p>}
+        <RecordView data={s} />
+      </div>
+    </>
+  );
+}
+export function Workspace({
+  run,
+  runs,
+  selected,
+}: {
+  run: Detail;
+  runs: Run[];
+  selected?: string;
+}) {
+  const { spans, result, check } = run;
+  const latest =
+    runs.find((r) => r.trace_id === run.trace_id)?.revision || run.revision;
+  const historical = archive(run);
+  const root = spans.find((s) => !s.parent_id);
+  const current =
+    selected ||
+    result?.candidate_id ||
+    result?.alternatives[0] ||
+    (historical ? "check" : root?.span_id || spans[0]?.span_id);
+  const span = spans.find((s) => s.span_id === current);
+  const verdict = result?.verdicts.find((v) => v.span_id === current);
+  const pair =
+    historical &&
+    runs.find(
+      (r) => archive(r) && r.task_id === run.task_id && r.model !== run.model,
+    );
+  const [steps, toggle] = useState(false);
+  useEffect(() => {
+    toggle(false);
+  }, [current]);
+  useEffect(() => {
+    if (
+      !selected ||
+      run.revision !==
+        Number(new URLSearchParams(location.hash.split("?")[1]).get("revision"))
+    )
+      return;
+    const frame = requestAnimationFrame(() => {
+      const panel = document.querySelector<HTMLElement>(
+        ".inspection > section:nth-child(2)",
+      );
+      if (!panel) return;
+      const evidence = panel.querySelector("mark") || panel;
+      const bounds = evidence.getBoundingClientRect();
+      if (bounds.top < 0 || bounds.bottom > window.innerHeight)
+        panel.scrollIntoView({ block: "start" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [selected, run.revision]);
+  const issue = root?.issue_url?.match(
+    /^https:\/\/github\.com\/[\w.-]+\/([\w.-]+)\/issues\/(\d+)$/,
+  );
+  const leads = result?.candidate_id
+    ? [result.candidate_id]
+    : result?.alternatives || [];
+  const attribution = result?.attribution_state;
+  const apply = spans.find(
+    (s) => s.name === "checks.apply" && s.local_outcome === "applied",
+  );
+  return (
+    <>
+      <div className="hero">
+        <div className="eyebrow">
+          {synthetic(run)
+            ? "Synthetic fixture"
+            : historical
+              ? "Groundwork · Historical run"
+              : run.service + " · OTLP"}{" "}
+          <span> / </span>{" "}
+          {latest === 1 ? (
+            "Revision " + run.revision
+          ) : (
+            <select
+              aria-label="Revision"
+              value={run.revision}
+              onChange={(e) =>
+                (location.hash = runLink(run) + "?revision=" + e.target.value)
+              }
+            >
+              {Array.from({ length: latest }, (_, i) => (
+                <option key={i} value={i + 1}>
+                  Revision {i + 1}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
+        <div className="row">
+          <h1>
+            {issue ? (
+              <a href={root?.issue_url} target="_blank" rel="noreferrer">
+                {label(issue[1])} <span>#{issue[2]}</span>
+                <ArrowUpRight />
+              </a>
+            ) : (
+              title(run)
+            )}{" "}
+            <Badge status={run.outcome} />
+          </h1>
+          {pair && (
+            <a className="secondary" href={runLink(pair)}>
+              <GitFork />
+              Paired run · {pair.model}
+              <ChevronRight />
+            </a>
+          )}
+        </div>
+        <div className="meta">
+          {run.model && (
+            <span>
+              <Box />
+              {historical ? "Qwen2.5 Coder " : ""}
+              {run.model}
+            </span>
+          )}
+          <span title={run.agent_version || undefined}>
+            <GitCommitHorizontal />
+            {run.agent_version?.slice(0, 12) || "Unversioned"}
+          </span>
+          {root?.duration_ms != null && (
+            <span>
+              <Clock3 />
+              {duration(root.duration_ms)}
+            </span>
+          )}
+          <span>
+            <Layers />
+            {label(run.completeness)} trace
+          </span>
+        </div>
+      </div>
+      <div className="toggle mobile">
+        <button aria-pressed={steps} onClick={() => toggle(true)}>
+          Steps
+        </button>
+        <button aria-pressed={!steps} onClick={() => toggle(false)}>
+          Evidence
+        </button>
+      </div>
+      <div className={"workspace " + (steps ? "steps" : "evidence")}>
+        <Timeline run={run} current={current} select={() => toggle(false)} />
+        <div className="inspection">
+          <section className="panel attribution">
+            <div className="sectionTitle">
+              <ScanSearch />
+              Failure attribution <small>Deterministic rules</small>
+            </div>
+            <div className="pad" role="status">
+              <h2 className={tone(attribution || "")}>
+                <CircleHelp />
+                {attribution === "insufficient_data"
+                  ? "Insufficient evidence"
+                  : attribution === "candidate"
+                    ? "Candidate · " + label(result?.category)
+                    : label(attribution || run.job_state)}
+              </h2>
+              <p>
+                {!result
+                  ? run.job_state === "superseded"
+                    ? "This revision was superseded before evaluation. Select a later revision to inspect its findings."
+                    : run.job_state === "failed"
+                      ? "Rule evaluation failed. Inspect the captured fields below."
+                      : "Waiting for the trace to settle and the worker to evaluate it."
+                  : check?.status === "regression_failed" && apply
+                    ? "The patch applied cleanly but failed regression testing. The archive omits tool arguments and model decisions, so the first mistake cannot be identified."
+                    : result.reason}
+              </p>
+              {apply && (
+                <a className="chip" href={runLink(run, apply.span_id)}>
+                  <Status status="ok" />
+                  checks.apply
+                </a>
+              )}
+              {historical && (
+                <a className="chip" href={runLink(run, "check")}>
+                  <Status status={run.outcome} />
+                  {run.check_id || label(check?.status)}
+                </a>
+              )}
+              {leads.map((id) => (
+                <a key={id} className="chip" href={runLink(run, id)}>
+                  {spans.find((s) => s.span_id === id)?.name} · {id.slice(-4)}
+                </a>
+              ))}
+            </div>
+          </section>
+          <section className="panel" key={current}>
+            {current === "check" && historical ? (
+              <CheckView run={run} />
+            ) : span ? (
+              <SpanView run={run} span={span} v={verdict} />
+            ) : (
+              <p className="pad">
+                <TriangleAlert /> This span is unavailable.
+              </p>
+            )}
+          </section>
+          {result?.stages && (
+            <details className="panel pad stages">
+              <summary>Stage findings</summary>
+              {Object.entries(result.stages).map(([stage, row]) => (
+                <div key={stage}>
+                  <h3>
+                    {stage} · {label(row.status)}
+                  </h3>
+                  {row.status !== "not_applicable" && (
+                    <p>
+                      {row.pass} passed · {row.fail} failed ·{" "}
+                      {row.insufficient_data} insufficient · {row.unjudged}{" "}
+                      unjudged · {row.recovered} recovered
+                    </p>
+                  )}
+                </div>
+              ))}
+            </details>
+          )}
+        </div>
+      </div>
+    </>
+  );
+}
