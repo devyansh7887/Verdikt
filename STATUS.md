@@ -78,3 +78,10 @@ M6 a3c93d7. M7 implementation 0867d83. This checkpoint supersedes earlier phase 
 - Final CI summary change `make test-gate check` → exit 0, summary-check.log. 13 gate tests, 12/12 must-pass candidates, Ruff clean, mypy 43 files and TypeScript production build passed. Only integer counts go to the manual CI job summary. Paired evidence links stay in .local/gate-evidence.md because the local explorer and private identifiers cannot be published. No remote CI or Docker run.
 - `make prepare-review ROUND=2` → exit 0. Private proposal for 20 locked families × 2 versions. Tested the import in a rolled-back transaction on the disposable clone with 80 assignments and three visible steps per run, zero retained. No invitations sent. Main database contains 144 receipts, zero step labels, zero submissions and zero provider attempts. Judge off.
 - Next gate requires independent people to perform blinded review and a timed developer study. Model quality is unmeasured. Keep paid inference, publishing, outreach, deployment and changes to Groundwork pending explicit authorization. No application dependency on those activities.
+
+## Post-release validation • acceptance before changes
+
+- Reviewers should get a blind, balanced queue with paired versions spaced apart. Keep real assignments, labels and manifests unchanged. Verify against synthetic attacks and a rollback-only study import.
+- Offline judge and review must exclude answer-key aliases, model messages on tool spans and lookup policy identifiers. Prove no provider attempts. No paid or live judge validation.
+- Exercise the developer study protocol and accessibility with automated fixtures only. Count no simulated participant results.
+- Validate Compose with isolated credentials, loopback ports and provider disabled. Run the manual workflow's checks locally with Chromium, validate workflow syntax, preserve operational evidence. No remote, publication, deployment or outreach.

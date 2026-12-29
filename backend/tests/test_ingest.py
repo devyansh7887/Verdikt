@@ -338,3 +338,27 @@ def test_distinct_late_writers_do_not_overwrite_each_other() -> None:
             p,
             *(s["span_id"] for s in children),
         }
+
+
+@pytest.mark.parametrize("reverse", [True, False])
+def test_tool_cannot_inherit_model_messages(reverse: bool) -> None:
+    attrs = [
+        attr("gen_ai.input.messages", "CANARY"),
+        attr("gen_ai.output.messages", "CANARY"),
+        attr("gen_ai.operation.name", "execute_tool"),
+        attr("gen_ai.tool.name", "read"),
+        attr("gen_ai.tool.call.arguments", "requested file"),
+    ]
+    rows, bad = decode(
+        envelope(
+            wire(
+                token_hex(16),
+                token_hex(8),
+                attributes=attrs[::-1] if reverse else attrs,
+            )
+        ),
+        JSON,
+        True,
+    )
+    assert not bad and rows[0]["input"] == "requested file"
+    assert "output" not in rows[0] and "CANARY" not in str(rows)

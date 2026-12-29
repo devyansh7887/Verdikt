@@ -82,7 +82,7 @@ class Settings:
             "daily": self.daily,
             "calls": self.calls,
             "max_output_tokens": judge.MAX_OUTPUT_TOKENS,
-            "profile": "local-then-retrospective-v1",
+            "profile": "local-then-retrospective-v2",
         }
 
 

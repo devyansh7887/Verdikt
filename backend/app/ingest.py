@@ -193,7 +193,18 @@ def normalize(s: Any, resource: Any, scope: str, capture: bool) -> dict:
         row["links"].append({"trace_id": lt, "span_id": li})
         if lt == t:
             row["depends_on"].append(li)
-    for attr in [*resource.attributes, *s.attributes]:
+    attrs = [*resource.attributes, *s.attributes]
+    tool_span = any(
+        a.key == "gen_ai.tool.name"
+        or (a.key == "gen_ai.operation.name" and a.value.string_value == "execute_tool")
+        for a in attrs
+    )
+    for attr in attrs:
+        if tool_span and attr.key in (
+            "gen_ai.input.messages",
+            "gen_ai.output.messages",
+        ):
+            continue
         key = FIELDS.get(attr.key)
         if not key or (key in ("input", "output", "task") and not capture):
             continue

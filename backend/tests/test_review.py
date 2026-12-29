@@ -200,3 +200,79 @@ def test_cli_roundtrip(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     assert "token" not in str(export)
     with pytest.raises(FileExistsError):
         rv.main()
+
+
+def test_blinded_paired_positions() -> None:
+    entries = [
+        rv.Entry(
+            trace_id=f"{i}-{v}",
+            revision=1,
+            family=str(i),
+            repository="local",
+            target_sha="test",
+            environment="test",
+            check_version="v1",
+            repeat=0,
+            agent_revision=v,
+            model_config_id="demo",
+            capture_profile="tools",
+            provenance="collected",
+            split="locked",
+        )
+        for i in range(20)
+        for v in ("v1", "v2")
+    ]
+    a, b = rv.positions(entries, 2)
+    for positions in (a, b):
+        assert sorted(positions.values()) == list(range(40))
+        assert sum(positions[f"{i}-v1"] < 20 for i in range(20)) == 10
+        assert all(
+            abs(positions[f"{i}-v1"] - positions[f"{i}-v2"]) == 20 for i in range(20)
+        )
+    assert all(a[f"{i}-v1"] == b[f"{i}-v2"] for i in range(20))
+
+
+@pytest.mark.parametrize(
+    "key",
+    [
+        "correctAnswer",
+        "expectedResult",
+        "expected_output",
+        "referenceAnswer",
+        "goldAnswer",
+        "hiddenScore",
+        "testResult",
+        "checkId",
+        "benchmarkId",
+        "candidateId",
+        "taskId",
+        "groundTruth",
+    ],
+)
+def test_blind_fields(key: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.judge import build_relevance, build_step
+
+    rows, bad = decode(Path("fixtures/wrong-target.json").read_bytes(), JSON, True)
+    assert not bad
+    edit = next(s for s in rows if s.get("tool") == "edit")
+    edit["output"] = json.dumps({key: "CANARY"})
+    monkeypatch.setattr(rv, "snapshot", lambda *_: rows)
+    with engine.connect() as c:
+        view = rv.visible(c, edit["trace_id"], 1)
+    assert "CANARY" not in json.dumps(view)
+    for build in (build_step, build_relevance):
+        context = build(rows, edit["span_id"])
+        assert "CANARY" not in json.dumps(context.data)
+        assert context.error == "missing_content"
+
+
+def test_policy_excerpt_retains_original_offsets() -> None:
+    from app.blind import excerpt
+
+    for strategy in ("first", "exact"):
+        source = json.dumps(
+            {"options": [1, 2], "query": "example", "strategy": strategy}
+        )
+        value = excerpt({"tool": "select", "input": source}, "input")
+        assert value and "example" in value and "strategy" not in value
+        assert source.startswith(value)

@@ -16,7 +16,8 @@ from typing import Any, Literal, Protocol
 import httpx
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from .ingest import MASK, SECRET
+from .blind import excerpt
+from .blind import safe as _safe
 from .rules import _graph
 
 Row = dict[str, Any]
@@ -103,34 +104,6 @@ class Relevance(Response):
     supporting_span_ids: list[str] = Field(max_length=4)
 
 
-# Reject contaminated fields wholesale so stored offsets always apply to the original snapshot.
-_FORBIDDEN = re.compile(
-    r"(?i)\[(?:redacted|truncated)\]|<think|\b(?:hidden[._ -]?(?:tests?|checks?)|answer[._ -]?keys?|ground[_ -]?truth|"
-    r"outcome|check_id|expected[_ -]?answer|verdict|labels?|task_id|prediction|reviewer|"
-    r"human[_ -]?labels?|rule[_ -]?predictions?|observed[_ -]?outcome|attribution_state|candidate_id|benchmark_id)\b"
-)
-
-
-def _safe(text: Any) -> bool:
-    return (
-        isinstance(text, str)
-        and bool(text.strip())
-        and not (
-            _FORBIDDEN.search(text)
-            or _FORBIDDEN.search(
-                re.sub(r"(?<=[a-z])(?=[A-Z])", " ", text).replace("_", " ")
-            )
-            or re.search(
-                r"(?i)benchmark[._ -]?(?:task[._ -]?)?id|answer[._ -]?key|check[._ -]?id|attribution[._ -]?state|candidate[._ -]?id|task[._ -]?id",
-                text,
-            )
-            or MASK.search(text)
-            or SECRET.search(text)
-            or "\0" in text
-        )
-    )
-
-
 def _visible(s: Row) -> Row:
     if any(
         re.search(
@@ -141,9 +114,9 @@ def _visible(s: Row) -> Row:
     ):
         return {}
     return {
-        k: s[k]
+        k: value
         for k in ("input", "output", "tool")
-        if k not in s.get("truncated", []) and _safe(s.get(k))
+        if (value := excerpt(s, k)) is not None
     }
 
 

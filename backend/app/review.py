@@ -17,6 +17,7 @@ from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import Connection
 
+from .blind import excerpt, safe
 from .db import EID, digest, engine, snapshot, sql
 from .ingest import clean
 
@@ -114,11 +115,6 @@ def require(ok: Any, code: str, status: int = 422) -> None:
         raise HTTPException(status, code)
 
 
-CONTAMINATED = re.compile(
-    r"(?i)expected[._ -]?outcome|hidden[._ -]?(?:check|test)|verdict|outcome|answer[._ -]?key|expected[._ -]?answer|ground[._ -]?truth|reviewer|label|prediction|check_id|attribution_state|candidate_id|benchmark_id|task_id"
-)
-
-
 def visible(c: Connection, t: str, r: int) -> Row:
     """Explicit whitelist. Model responses and test machinery are never displayed."""
     rows = snapshot(c, t, r)
@@ -145,29 +141,45 @@ def visible(c: Connection, t: str, r: int) -> Row:
             for k in ("span_id", "name", "status", "error_type", "depends_on")
             if k in s
         }
-        if CONTAMINATED.search(step["name"]):
+        if not safe(step["name"]):
             step["name"] = "Action"
-        if CONTAMINATED.search(step.get("error_type", "")):
+        if not safe(step.get("error_type", "")):
             step.pop("error_type", None)
         if s.get("operation") == "execute_tool" and s.get("tool"):
             for k in ("input", "output"):
-                val = s.get(k)
-                if (
-                    val
-                    and not CONTAMINATED.search(val)
-                    and k not in s.get("truncated", [])
-                ):
+                if (val := excerpt(s, k)) is not None:
                     step[k] = val
         steps.append(step)
     require(steps, "no_reviewable_steps")
     task = roots[0].get("task") or ""
     return {
         "task": ""
-        if CONTAMINATED.search(task) or "task" in roots[0].get("truncated", [])
+        if not safe(task) or "task" in roots[0].get("truncated", [])
         else task,
         "root_id": roots[0]["span_id"],
         "steps": steps,
     }
+
+
+def positions(entries: list[Entry], reviewers: int) -> list[dict[str, int]]:
+    """Space repeated families across blocks and counterbalance paired revisions."""
+    groups: dict[str, list[Entry]] = defaultdict(list)
+    for item in entries:
+        if not item.exclusion_reason:
+            groups[item.family.strip().casefold()].append(item)
+    schedules = []
+    for reviewer in range(reviewers):
+        blocks: dict[int, list[str]] = defaultdict(list)
+        for index, family in enumerate(groups.values()):
+            if len(family) == 2:
+                family = sorted(family, key=lambda e: e.agent_revision)
+                if (index + reviewer) % 2:
+                    family.reverse()
+            for block, entry in enumerate(family):
+                blocks[block].append(entry.trace_id)
+        order = [t for block in blocks.values() for t in block]
+        schedules.append({t: i for i, t in enumerate(order)})
+    return schedules
 
 
 def freeze(
@@ -214,7 +226,8 @@ def freeze(
         )
         people.append(reviewer)
     included = 0
-    for index, e in enumerate(manifest.entries):
+    schedules = positions(manifest.entries, len(people))
+    for e in manifest.entries:
         row = sql(
             c,
             "SELECT revision,meta FROM runs WHERE trace_id=:t FOR UPDATE",
@@ -265,7 +278,7 @@ def freeze(
             continue
         visible(c, e.trace_id, e.revision)
         included += 1
-        for who in people:
+        for who, schedule in zip(people, schedules, strict=True):
             sql(
                 c,
                 """INSERT INTO reviews(id,round,reviewer_id,rubric_version,trace_id,revision,training,position)
@@ -277,7 +290,7 @@ def freeze(
                 t=e.trace_id,
                 r=e.revision,
                 training=training,
-                p=index,
+                p=schedule[e.trace_id],
             )
     require(included, "empty_selection")
     return fingerprint
