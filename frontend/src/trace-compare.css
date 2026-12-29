@@ -1,0 +1,153 @@
+dialog.trace-compare {
+  --inset: clamp(10px, 2.2vw, 22px);
+  width: min(980px, 96vw);
+  max-width: 96vw;
+  max-height: 90dvh;
+  padding: 0;
+  color: var(--text);
+  font: 13px/1.55 var(--mono);
+  letter-spacing: 0;
+  background: var(--panel);
+  overscroll-behavior: contain;
+}
+.trace-compare .tc-head,
+.tc-line,
+.tc-filters,
+.tc-picker {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 14px;
+  justify-content: space-between;
+}
+.tc-head {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  padding: 9px var(--inset);
+  background: var(--panel);
+  border-bottom: 1px solid var(--edge);
+}
+.tc-head h2 {
+  font-size: 16px;
+  letter-spacing: -0.025em;
+}
+.tc-head h2 svg {
+  color: var(--accent);
+}
+.tc-head button {
+  padding: 10px;
+  color: var(--text);
+}
+.tc-picker {
+  padding: 14px var(--inset) 8px;
+}
+.tc-picker select {
+  flex: 1 1 230px;
+  min-width: 0;
+  max-width: 100%;
+  background: var(--base);
+}
+.tc-context {
+  color: var(--soft);
+  margin: 0;
+  padding: 3px var(--inset) 15px;
+  font:
+    13px/1.6 "Inter Variable",
+    sans-serif;
+}
+.tc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--edge);
+}
+.tc-grid > div {
+  padding: 14px var(--inset);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tc-grid > div + div {
+  border-left: 1px solid var(--edge);
+}
+.tc-overview {
+  background: var(--base);
+}
+.tc-overview h3 {
+  font-size: 16px;
+  color: var(--text);
+  text-transform: none;
+  letter-spacing: -0.025em;
+  margin: 4px 0;
+}
+.tc-overview small {
+  color: var(--violet);
+}
+.tc-line {
+  font-size: 12px;
+  color: var(--soft);
+  margin: 3px 0;
+}
+.tc-filters {
+  padding: 12px var(--inset);
+  border-top: 1px solid var(--edge);
+  color: var(--soft);
+  font-size: 12px;
+}
+.tc-filters label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  color: var(--text);
+}
+.tc-filters input {
+  accent-color: var(--accent);
+  margin: 0;
+  width: 16px;
+  height: 16px;
+}
+.tc-rows a {
+  font-weight: 650;
+  max-width: 100%;
+}
+.tc-rows a span {
+  min-width: 0;
+}
+.tc-rows a:hover {
+  text-decoration: underline;
+}
+.tc-gap {
+  color: var(--soft);
+}
+.tc-changed {
+  background: color-mix(in srgb, var(--violet) 5%, var(--panel));
+  box-shadow: inset 3px 0 var(--violet);
+}
+.tc-delta,
+.tc-value {
+  margin-top: 8px;
+}
+.tc-delta small {
+  color: var(--violet);
+}
+.tc-grid code {
+  display: block;
+  white-space: pre-wrap;
+  font-size: 12px;
+}
+@media (max-width: 540px) {
+  .tc-overview h3 {
+    font-size: 14px;
+  }
+  .tc-line {
+    align-items: start;
+    flex-direction: column;
+    gap: 0;
+  }
+  .tc-rows a {
+    gap: 3px;
+  }
+  .trace-compare .tc-head h2 {
+    font-size: 15px;
+  }
+}

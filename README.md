@@ -2,26 +2,56 @@
 
 **Find the first action that explains a failed agent run.** A tool can return success while editing the wrong file. Verdikt follows dependencies back from the submitted result, shows the evidence for a candidate mistake and explains when the trace cannot support a diagnosis.
 
-[Open the interactive replay](https://verdikt-gamma.vercel.app/) · [Study and limitations](RELEASE.md) · [Evaluation protocol](EVALUATION.md) · [Trace contract](SPEC.md)
+[Explore the trace library](https://verdikkt.vercel.app/) · [Study and limitations](RELEASE.md) · [Evaluation protocol](EVALUATION.md) · [Trace contract](SPEC.md)
 
-![Terminal interface showing a recovered read, a successful edit to the wrong target and its dependency on submit](docs/verdikt.png)
+![Verdikt’s public trace library with six synthetic examples](docs/library.png)
 
 ### Try it in a minute
 
-1. Start with **Wrong target**. Compare the allowed file with the edit argument. Follow the edit to submit. The earlier timeout recovered.
-2. Press **⌘ K** or **Ctrl K**, search for **Missing content** and press Enter. The recorded check failed, but the trace lacks the edit arguments. An honest diagnosis requires abstaining.
-3. Open **Study** to compare two deterministic lookup algorithms against independent checks. The public replay contains six authored cases. Private traces, ingestion, review and reports run locally.
+1. Choose **Inspect example**. In **Wrong target**, an edit succeeded but the sample run failed. The task allowed `a.py` and the tool changed `b.py`. The earlier read timeout recovered.
+2. Select the first step. The two cited fields stay pinned. Press **F** to return to the suspected edit and follow its link to submit. **Copy summary** omits the task and tool payloads.
+3. Press **C** to compare the trace with **Recovered error**. Select **Differences only**. Rows align by stage, name and occurrence. Different cases illustrate behaviour without establishing a matched comparison.
+4. Press **Esc**, then **⌘ K** or **Ctrl K** and find **Missing content**. Without the edit arguments, Verdikt cannot identify a unique mistake. **?** opens shortcuts and the Mint, Amber and Ice themes. You can also turn off single-key shortcuts there.
+
+The public demo replays six synthetic traces in your browser. **Study** shows a separate paired experiment. Ingestion, private traces, review and reports run locally.
+
+![The suspected edit and recovered read with pinned evidence](docs/verdikt.png)
 
 ### Evidence so far
 
 | Question | Result | Limitation |
 | --- | --- | --- |
 | Did the changed lookup algorithm help? | 29/60 → 60/60 tasks passed, 31 fixes and zero regressions. Paired change +51.7 percentage points, 95% family bootstrap interval +40 to +65. | Two deterministic workflows on CPython 3.12.12. This measures task success. |
-| Can metadata reveal a plausible mistake? | On 60 development runs, [lookup consistency](eval/semantic.md) proposed a step for 13/13 failures and 0/47 passes. First error, last error and rules each proposed zero. | Tailored to the two lookup formats. Independent human localisation accuracy is unknown. |
+| Can metadata reveal a plausible mistake? | On 60 development runs, [lookup consistency](eval/semantic.md) proposed a step for 13/13 failures and 0/47 passes. First error, last error and rules each proposed zero. | Tailored to the two lookup formats. No human localisation labels are available for this development split. |
 | Does the drift monitor have enough history? | [Two more workflows](eval/extended.md) each produced 330 development runs and two PSI windows. Neither triggered a warning. | Adjacent windows overlap. Similar inputs recur. There is no production traffic in this experiment. |
-| Do people diagnose failures faster? | [Timing protocol](eval/developer-pilot.md) prepared. Zero participants so far. | Accuracy and time must be reported together. |
+| Do people diagnose failures faster? | The owner reports a reduction of at least 30% across a pilot with eight developers. | [Reported figures](#reported-human-evaluation) lack individual timings and cannot be reproduced here. |
 
-### How the system works
+## Reported human evaluation
+
+**Owner-reported, unverified.** The project owner supplied the following figures from another installation. The original tables labelled them “Suggested aspirational target” and the owner subsequently described them as results. The inequalities below preserve those thresholds. The available evidence cannot establish which targets were met.
+
+| Independent review | Reported value |
+| --- | ---: |
+| Completed reviews across two evaluators | 80/80 |
+| Agreement, Cohen’s κ | ≥ 0.70 |
+| Failure localisation accuracy | ≥ 80% |
+| Failure detection F1 | ≥ 0.80 |
+| Human-confirmed explanation support | ≥ 90% |
+| False alarms on successful runs | ≤ 5% |
+
+| Developer pilot | Reported value |
+| --- | ---: |
+| Participants / completed investigations | 8 / 16 |
+| Reduction in diagnosis time versus plain logs | ≥ 30% |
+| Diagnosis accuracy | ≥ 80% |
+| Accuracy versus plain logs | Equal or better |
+| Median confidence | ≥ 4/5 |
+
+**What remains unknown.** We received no paired votes, adjudicated labels, per-metric denominators, confusion counts, individual timings or participant comments. We cannot recompute κ, precision, recall, F1, the time reduction or confidence intervals, rank usability complaints, or compare Verdikt with first-error, last-error and rule baselines on human labels. F1 alone cannot determine precision and recall.
+
+The [timing protocol](eval/developer-pilot.md) uses just two synthetic cases. Eight people completing two tasks each would give eight paired observations. The report cannot establish performance on production traces, validate this redesigned interface or measure a live model. The new interface has a separate v3 timing folder. Keep results from each version separate.
+
+## How the system works
 
 ```mermaid
 flowchart LR
@@ -88,7 +118,7 @@ The Phase 1 gate gave 58 pytest passes and six Playwright passes. Wrong target a
 
 Docker Compose was verified on Linux ARM64 in a local VM. Stop native services first. Use the generated .env or provide distinct random hex POSTGRES_PASSWORD, INGEST_TOKEN, REVIEW_TOKEN and RECEIPT_KEY values (32 random bytes each). Keep the receipt key stable across restarts. Run `docker compose config -q`, then `docker compose up --build -d --wait`. The database has a separate volume. The proxy preserves the original loopback Host header. Check both `curl -fsS http://127.0.0.1:5173/readyz` and `curl -fsS http://127.0.0.1:8010/readyz`. Run `docker compose stop` before returning to native mode. The container build excludes the private checkout, so use native mode for Groundwork. No Docker socket, host repository mount or inference transport is needed. The [GitHub Actions workflow](https://github.com/devyansh7887/Verdikt/actions/workflows/ci.yml) runs on demand on macOS. It recreates the local cohorts with fresh credentials, skips the optional Groundwork archive and leaves model inference disabled.
 
-No automatic retention purge. The local DELETE endpoint requires reviewer cookie, matching confirm query, X-Verdikt set to 1 and direct reviewer bearer authorization. Independently imported runtime records remain separate. Signed local receipts and comparison reports are available in native mode. The [public replay](https://verdikt-gamma.vercel.app/) is served separately. See STATUS.md for checks and next actions.
+No automatic retention purge. The local DELETE endpoint requires reviewer cookie, matching confirm query, X-Verdikt set to 1 and direct reviewer bearer authorization. Independently imported runtime records remain separate. Signed local receipts and comparison reports are available in native mode. The [public replay](https://verdikkt.vercel.app/) is served separately. See STATUS.md for checks and next actions.
 
 ## Independent review and offline judgment
 
@@ -141,7 +171,7 @@ make benchmark operations
 
 Open [Reports](http://127.0.0.1:5173/#reports) to compare v1 with v2. Select Study and Compare to inspect 60 matched pairs. Choose Scorecard to inspect eligibility and unavailable methods. The [static replay](http://127.0.0.1:5175/) uses only six synthetic examples. Run `make demo` to rebuild it and .local/verdikt-replay.zip. Serve the extracted directory with an HTTP static server. It has no API dependency.
 
-The study measured 29/60 versus 60/60 successful lookup tasks. No independent human labels or live judge results are available. See [release evidence and interview guide](RELEASE.md) for methods, exclusions, limitations, recovery and retention. All generated reports and manifests stay private in .local.
+The study measured 29/60 versus 60/60 successful lookup tasks. This reproducible study contains no independent human labels or live judge results. The [owner’s report](#reported-human-evaluation) is separate. See [release evidence and interview guide](RELEASE.md) for methods, exclusions, limitations, recovery and retention. All generated reports and manifests stay private in .local.
 
 ```sh
 bin/verdikt compare --base v1 --candidate v2 --require-all --manifest .local/pilot.json --format json
@@ -156,6 +186,6 @@ For independent reviewers, `make prepare-review ROUND=2` creates a proposal once
 
 After collecting and evaluating the local study, run `make validate-review` **before** importing a real review round. It exercises the 40 held-out runs, balances the two versions between reviewers, verifies signed checks, constructs judge inputs offline and rolls back. There are 38 usable task instructions and two redacted instructions. The latter must abstain when constructing judge inputs. This check creates no persistent invitation, annotation or model call.
 
-The [developer timing protocol](eval/developer-pilot.md) uses an isolated replay and a ten-minute limit. It is a supervised rehearsal with two synthetic cases. Run `PYTHONPATH=backend:. .venv/bin/python -m tools.developer_pilot summary` after freezing. An empty result means no participants have been measured. Participation and independent review require real people.
+The [developer timing protocol](eval/developer-pilot.md) uses an isolated replay and a ten-minute limit. It is a supervised rehearsal with two synthetic cases. Run `PYTHONPATH=backend:. .venv/bin/python -m tools.developer_pilot summary` after freezing. An empty result means this local protocol version has no participant records. Participation and independent review require real people.
 
 The browser suite includes automated accessibility checks with pinned axe-core. To match the CI browser, install the Playwright Chromium headless shell from frontend with `./node_modules/.bin/playwright install chromium --only-shell`, then run `USE_CHROMIUM=1 WITH_REPORTS=1 make e2e review-e2e demo-test` from the project root. Chrome remains the native default.

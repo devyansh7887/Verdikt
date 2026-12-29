@@ -1,6 +1,15 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useSingleKeys } from "./shortcuts";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { CopySummary, Excerpts } from "./Diagnosis";
 import {
   ArrowDownRight,
+  Crosshair,
   ArrowUpRight,
   Box,
   Check,
@@ -48,13 +57,20 @@ function Status({ status }: { status: string }) {
         : CircleDashed;
   return <Icon className={tone(status)} aria-label={label(status)} />;
 }
-export function Badge({ status }: { status: string }) {
+export function Badge({
+  status,
+  outcome = false,
+}: {
+  status: string;
+  outcome?: boolean;
+}) {
   return (
     <span className={"badge " + tone(status)}>
       <Status status={status} />
       {{
-        fail: "Failed",
-        pass: "Passed",
+        fail: outcome ? "Run failed" : "Failed",
+        pass: outcome ? "Run passed" : "Passed",
+        unknown: outcome ? "Outcome unknown" : "Unknown",
         ok: "Execution OK",
         error: "Execution error",
       }[status] || label(status)}
@@ -135,6 +151,8 @@ function Timeline({
       >
         {nodes.map(({ s, depth }) => {
           const v = result?.verdicts.find((v) => v.span_id === s.span_id);
+          const candidate = result?.candidate_id === s.span_id;
+          const alternative = result?.alternatives.includes(s.span_id);
           return (
             <a
               key={s.span_id}
@@ -172,7 +190,11 @@ function Timeline({
                 </span>
               )}
               {v?.recovered || s.recovered_by ? (
-                <small className="gold">Recovered</small>
+                <small className="gold disposition">Recovered</small>
+              ) : candidate || alternative ? (
+                <small className="red disposition">
+                  {candidate ? "Suspected" : "Alternative"}
+                </small>
               ) : (
                 <small>{duration(s.duration_ms)}</small>
               )}
@@ -305,10 +327,12 @@ function SpanView({
   run,
   span: s,
   v,
+  pinned,
 }: {
   run: Detail;
   span: Span;
   v?: Verdict;
+  pinned: boolean;
 }) {
   const parents = (s.depends_on || []).concat(
     ...(s.dependencies || []).map((name) =>
@@ -344,35 +368,7 @@ function SpanView({
           </p>
         )}
         {v?.recovered_by && <>Recovery {linked(v.recovered_by)}</>}
-        {!!v?.evidence.length && (
-          <div className="excerpts">
-            {v.evidence.map((e, i) => {
-              const source = run.spans.find((p) => p.span_id === e.span_id);
-              const value = source?.[e.field as keyof Span];
-              const content = typeof value === "string" ? value : e.quote;
-              const j = [...content].slice(0, e.start).join("").length;
-              return (
-                <div className="quote" key={i}>
-                  <a href={runLink(run, e.span_id)}>
-                    {source?.name} / {e.field}
-                    <ArrowUpRight />
-                  </a>
-                  <pre>
-                    {content.slice(j, j + e.quote.length) === e.quote ? (
-                      <>
-                        {content.slice(0, j)}
-                        <mark>{e.quote}</mark>
-                        {content.slice(j + e.quote.length)}
-                      </>
-                    ) : (
-                      e.quote
-                    )}
-                  </pre>
-                </div>
-              );
-            })}
-          </div>
-        )}
+        {!pinned && !!v?.evidence.length && <Excerpts run={run} verdict={v} />}
         {v?.path && v.path.length > 1 && (
           <>
             <h3>Path to output</h3>
@@ -437,12 +433,16 @@ export function Workspace({
   selected,
   action,
   guide,
+  trial = false,
+  tools,
 }: {
   run: Detail;
   runs: Run[];
   selected?: string;
   action?: ReactNode;
   guide?: ReactNode;
+  trial?: boolean;
+  tools?: ReactNode;
 }) {
   const { spans, result, check } = run;
   const latest =
@@ -462,6 +462,49 @@ export function Workspace({
       (r) => archive(r) && r.task_id === run.task_id && r.model !== run.model,
     );
   const [steps, toggle] = useState(false);
+  const candidate = result?.candidate_id;
+  const pinned =
+    !trial && candidate
+      ? result?.verdicts.find(
+          (v) => v.span_id === candidate && v.evidence.length,
+        )
+      : undefined;
+  const evidencePanel = useRef<HTMLElement>(null);
+  const singleKeys = useSingleKeys();
+  const pendingJump = useRef(false);
+  const [jumpCount, countJump] = useState(0);
+  const jump = useCallback(() => {
+    if (trial || !candidate) return;
+    pendingJump.current = true;
+    toggle(false);
+    countJump((n) => n + 1);
+    location.hash = runLink(run, candidate);
+  }, [run, candidate, trial]);
+  useEffect(() => {
+    if (!singleKeys || !candidate || trial) return;
+    function shortcut(e: KeyboardEvent) {
+      if (
+        e.defaultPrevented ||
+        e.repeat ||
+        e.isComposing ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.altKey ||
+        e.shiftKey ||
+        e.key.toLowerCase() !== "f" ||
+        document.querySelector("dialog[open]") ||
+        (e.target instanceof Element &&
+          e.target.closest(
+            "input, textarea, select, [contenteditable], [role=textbox]",
+          ))
+      )
+        return;
+      e.preventDefault();
+      jump();
+    }
+    document.addEventListener("keydown", shortcut);
+    return () => document.removeEventListener("keydown", shortcut);
+  }, [candidate, trial, jump, singleKeys]);
   useEffect(() => {
     toggle(false);
   }, [current]);
@@ -473,17 +516,22 @@ export function Workspace({
     )
       return;
     const frame = requestAnimationFrame(() => {
-      const panel = document.querySelector<HTMLElement>(
-        ".inspection > section:nth-child(2)",
-      );
+      const panel = evidencePanel.current;
       if (!panel) return;
+      if (pendingJump.current && selected === candidate) {
+        pendingJump.current = false;
+        panel.focus({ preventScroll: true });
+        const pin = panel.parentElement?.querySelector(".pinned-evidence");
+        (pin || panel).scrollIntoView({ block: "start" });
+        return;
+      }
       const evidence = panel.querySelector("mark") || panel;
       const bounds = evidence.getBoundingClientRect();
       if (bounds.top < 0 || bounds.bottom > window.innerHeight)
         panel.scrollIntoView({ block: "start" });
     });
     return () => cancelAnimationFrame(frame);
-  }, [selected, run.revision]);
+  }, [selected, run.revision, candidate, jumpCount]);
   const issue = root?.issue_url?.match(
     /^https:\/\/github\.com\/[\w.-]+\/([\w.-]+)\/issues\/(\d+)$/,
   );
@@ -532,7 +580,7 @@ export function Workspace({
             ) : (
               title(run)
             )}{" "}
-            <Badge status={run.outcome} />
+            <Badge status={run.outcome} outcome={!!action && !trial} />
           </h1>
           {action}
           {pair && (
@@ -567,6 +615,22 @@ export function Workspace({
           </span>
         </div>
       </div>
+      {!trial && (
+        <div className="diagnosis-bar" role="group" aria-label="Run actions">
+          {candidate && (
+            <button
+              className="primary"
+              onClick={jump}
+              aria-keyshortcuts={singleKeys ? "F" : undefined}
+            >
+              <Crosshair />
+              Jump to suspect{singleKeys && <kbd aria-hidden="true">F</kbd>}
+            </button>
+          )}
+          <CopySummary run={run} />
+          {tools}
+        </div>
+      )}
       <div className="toggle mobile">
         <button aria-pressed={steps} onClick={() => toggle(true)}>
           Steps
@@ -622,18 +686,33 @@ export function Workspace({
                   {run.check_id || label(check?.status)}
                 </a>
               )}
-              {leads.map((id) => (
-                <a key={id} className="chip" href={runLink(run, id)}>
-                  {spans.find((s) => s.span_id === id)?.name} · {id.slice(-4)}
-                </a>
-              ))}
+              {pinned && <Excerpts run={run} verdict={pinned} pinned />}
+              {!pinned &&
+                leads.map((id) => (
+                  <a key={id} className="chip" href={runLink(run, id)}>
+                    {spans.find((s) => s.span_id === id)?.name} · {id.slice(-4)}
+                  </a>
+                ))}
             </div>
           </section>
-          <section className="panel" key={current}>
+          <section
+            className="panel span-panel"
+            key={current}
+            ref={evidencePanel}
+            tabIndex={-1}
+            aria-label={
+              current === "check" ? "Runtime evidence" : "Selected step"
+            }
+          >
             {current === "check" && historical ? (
               <CheckView run={run} />
             ) : span ? (
-              <SpanView run={run} span={span} v={verdict} />
+              <SpanView
+                run={run}
+                span={span}
+                v={verdict}
+                pinned={pinned?.span_id === current}
+              />
             ) : (
               <p className="pad">
                 <TriangleAlert /> This span is unavailable.

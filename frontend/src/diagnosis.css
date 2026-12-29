@@ -1,0 +1,89 @@
+.diagnosis-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: -7px 0 19px;
+}
+.diagnosis-bar > button {
+  padding: 0 12px;
+  min-height: 36px;
+  font: 570 12px var(--mono);
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+}
+.diagnosis-bar > button.primary {
+  border-color: var(--accent);
+}
+.diagnosis-bar kbd {
+  font: 600 11px var(--mono);
+  padding: 0 4px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  box-shadow: none;
+  color: inherit;
+  background: transparent;
+}
+.summary-copy textarea {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  color: var(--text);
+  background: var(--base);
+  font: 13px/1.5 var(--mono);
+  margin: 14px 0;
+  padding: 10px;
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+}
+.tree .disposition {
+  font: 580 11px var(--mono);
+  background: var(--tint);
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+.pinned-evidence {
+  border-top: 1px solid var(--edge);
+  margin-top: 14px;
+  padding-top: 13px;
+}
+.pinned-evidence,
+.span-panel {
+  scroll-margin-top: 16px;
+}
+.pin-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--soft);
+  font: 540 12px var(--mono);
+}
+.pin-title a {
+  margin-left: auto;
+}
+.pin-title svg {
+  width: 14px;
+  height: 14px;
+}
+.pinned-evidence .quote {
+  margin-top: 10px;
+}
+.pinned-evidence .quote pre {
+  margin-bottom: 0;
+  max-height: 160px;
+  overflow: auto;
+}
+@media (max-width: 780px) {
+  .diagnosis-bar {
+    margin: 16px 0;
+  }
+  .diagnosis-bar kbd {
+    display: none;
+  }
+  .diagnosis-bar > button {
+    padding: 0 9px;
+    font-size: 11px;
+    gap: 6px;
+  }
+}

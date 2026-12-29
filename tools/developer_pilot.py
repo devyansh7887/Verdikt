@@ -13,7 +13,7 @@ from statistics import mean, median
 
 from app.ingest import JSON, decode
 
-ROOT = Path(".local/developer-pilot-v2")
+ROOT = Path(".local/developer-pilot-v3")
 CASES = ("wrong-target", "exhaustion")
 CONDITIONS = ("plain", "verdikt")
 CAP = 600

@@ -26,9 +26,16 @@ import {
   label,
   archive,
 } from "./data";
+import { TraceCompare } from "./TraceCompare";
 import { Workspace, Badge } from "./Workspace";
 
 import { Commands, destinations, go } from "./Commands";
+
+function loadComparison(run: Run) {
+  return request<Detail>(
+    "runs/" + encodeURIComponent(run.trace_id) + "?revision=" + run.revision,
+  );
+}
 
 function JudgeStatus() {
   const [health, setHealth] = useState<{
@@ -489,6 +496,9 @@ export default function App() {
             run={detail}
             runs={runs}
             selected={path.split("/")[2]}
+            tools={
+              <TraceCompare run={detail} runs={runs} load={loadComparison} />
+            }
           />
         ) : (
           <p className="empty" role="status">

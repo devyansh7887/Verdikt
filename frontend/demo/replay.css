@@ -161,3 +161,30 @@
     gap: 0;
   }
 }
+.back-library {
+  margin-top: 22px;
+  font: 530 13px var(--mono);
+  color: var(--soft);
+}
+.back-library + .hero {
+  padding-top: 14px;
+}
+@media (max-width: 600px) {
+  .demo-header .replay-label {
+    display: none;
+  }
+  .demo-header .brand {
+    margin-right: auto;
+  }
+  .demo-header .row {
+    gap: 10px;
+  }
+}
+@media (max-width: 355px) {
+  .demo-header .brand {
+    font-size: 15px;
+  }
+  .demo-header .brand img {
+    width: 22px;
+  }
+}

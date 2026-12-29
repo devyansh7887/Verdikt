@@ -75,7 +75,7 @@ demo:
 	.venv/bin/python -c "import shutil; shutil.make_archive('.local/verdikt-replay', 'zip', '.local/demo')"
 	.venv/bin/python tools/serve_demo.py
 demo-test: demo
-	cd frontend && WITH_DEMO=1 ./node_modules/.bin/playwright test demo.spec.ts
+	cd frontend && WITH_DEMO=1 ./node_modules/.bin/playwright test demo.spec.ts diagnosis.spec.ts preferences.spec.ts trace-compare.spec.ts
 benchmark:
 	.venv/bin/python tools/benchmark.py
 restore-check:

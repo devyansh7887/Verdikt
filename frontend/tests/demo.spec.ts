@@ -20,6 +20,21 @@ for (const width of [1440, 390, 320]) {
     });
     await page.setViewportSize({ width, height: 920 });
     await page.goto("http://127.0.0.1:5175/");
+    await expect(
+      page.getByRole("heading", { name: "Trace library" }),
+    ).toBeVisible();
+    await expect(page.locator(".sample-list a")).toHaveCount(6);
+    await expect(page.locator("h1")).toContainText("Find the first");
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({
+      path: "../.local/home-" + width + ".png",
+      fullPage: true,
+    });
+    await audit(page);
+    await page.getByRole("link", { name: "Inspect example" }).click();
     await expect(page.locator("mark")).toContainText([
       "Edit only a.py",
       "b.py",
@@ -35,7 +50,7 @@ for (const width of [1440, 390, 320]) {
     await expect(panel).toBeVisible();
     await expect(panel).toContainText("+51.7 percentage points");
     await expect(panel).toContainText(
-      "Human review of failure localisation is pending",
+      "They do not measure whether Verdikt identified the right step",
     );
     await audit(page);
     await page.screenshot({ path: "../.local/study-" + width + ".png" });
@@ -63,6 +78,10 @@ for (const width of [1440, 390, 320]) {
         await page.evaluate(() => document.documentElement.scrollWidth),
       ).toBeLessThanOrEqual(width);
     }
+    await page.getByRole("link", { name: "All traces" }).click();
+    await expect(page.locator(".sample-list a")).toHaveCount(6);
+    await page.locator(".sample-list a").nth(3).click();
+    await expect(page.locator("h1")).toContainText("Recovered error");
     expect(requests).toEqual([]);
     expect(errors).toEqual([]);
   });

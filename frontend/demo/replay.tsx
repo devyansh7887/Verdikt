@@ -3,6 +3,8 @@ import { createRoot } from "react-dom/client";
 import "@fontsource-variable/inter/index.css";
 import "../src/style.css";
 import "./replay.css";
+import { Library } from "./Library";
+import { TraceCompare } from "../src/TraceCompare";
 import { Workspace } from "../src/Workspace";
 import { runLink, title, type Detail } from "../src/data";
 import raw from "../demo-data.json?raw";
@@ -10,12 +12,18 @@ import mark from "../public/mark.svg?url";
 import { Commands, go } from "../src/Commands";
 import {
   BookOpen,
+  ArrowLeft,
   LockKeyhole,
   ChevronLeft,
   ChevronRight,
   ChartNoAxesColumn,
   X,
 } from "lucide-react";
+
+const favicon = document.createElement("link");
+favicon.rel = "icon";
+favicon.href = mark;
+document.head.append(favicon);
 
 const fixtures: Detail[] = JSON.parse(raw);
 // A supervised timing trial omits the walkthrough and descriptive case names.
@@ -49,18 +57,32 @@ function Replay() {
     runs.findIndex((r) => r.trace_id === id),
   );
   const run = runs[index];
+  const library = trial === null && !runs.some((r) => r.trace_id === id);
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.title = title(run) + " · Verdikt replay";
-  }, [run]);
+    document.title = library
+      ? "Verdikt · Agent trace debugger"
+      : title(run) + " · Verdikt replay";
+  }, [run, library]);
   return (
     <>
       <header className="demo-header">
         <div className="frame row">
-          <span className="brand">
-            <img src={mark} alt="" />
-            Verdikt
-          </span>
+          {trial === null ? (
+            <a
+              className="brand"
+              href="#cases"
+              aria-label="Verdikt trace library"
+            >
+              <img src={mark} alt="" />
+              Verdikt
+            </a>
+          ) : (
+            <span className="brand">
+              <img src={mark} alt="" />
+              Verdikt
+            </span>
+          )}
           <small className="replay-label">
             <LockKeyhole />
             Read-only replay
@@ -70,10 +92,11 @@ function Replay() {
               <Commands
                 actions={[
                   { name: "study  View measured results", run: openStudy },
+                  ...(!library ? [go("home  Trace library", "#cases")] : []),
                   ...runs.map((r, i) =>
                     go("replay " + (i + 1) + "  " + title(r), runLink(r)),
                   ),
-                  ...run.spans.map((s) =>
+                  ...(library ? [] : run.spans).map((s) =>
                     go(
                       "span " + s.span_id.slice(-4) + "  " + s.name,
                       runLink(run, s.span_id),
@@ -134,11 +157,19 @@ function Replay() {
                     tasks and independent checks on CPython 3.12.12. The six
                     synthetic replay cases are separate.
                   </p>
-                  <h3>What remains unmeasured</h3>
+                  <h3>How to read the result</h3>
                   <p>
-                    Human review of failure localisation is pending. These
-                    exact-match tasks share templates and a runtime. Results may
-                    differ on broader agent workflows.
+                    These numbers describe task success on two exact-match
+                    workflows. They do not measure whether Verdikt identified
+                    the right step. The{" "}
+                    <a
+                      href="https://github.com/devyansh7887/Verdikt#reported-human-evaluation"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      human evaluation notes
+                    </a>{" "}
+                    cover separately reported results and their limits.
                   </p>
                   <h3>Local architecture</h3>
                   <p className="pipeline">
@@ -152,63 +183,82 @@ function Replay() {
         </div>
       </header>
       <main className="frame replay">
-        <Workspace
-          key={run.trace_id}
-          run={run}
-          runs={runs}
-          selected={step}
-          action={
-            trial === null && (
-              <div className="switcher">
-                <button
-                  aria-label="Previous case"
-                  onClick={() =>
-                    (location.hash = runLink(
-                      runs[(index + runs.length - 1) % runs.length],
-                    ))
-                  }
-                >
-                  <ChevronLeft />
-                </button>
-                <label htmlFor="case">
-                  Case {index + 1}/{runs.length}
-                </label>
-                <select
-                  id="case"
-                  value={index}
-                  onChange={(e) =>
-                    (location.hash = runLink(runs[Number(e.target.value)]))
-                  }
-                >
-                  {runs.map((r, i) => (
-                    <option key={i} value={i}>
-                      {title(r)}
-                    </option>
-                  ))}
-                </select>
-                <button
-                  aria-label="Next case"
-                  onClick={() =>
-                    (location.hash = runLink(runs[(index + 1) % runs.length]))
-                  }
-                >
-                  <ChevronRight />
-                </button>
-              </div>
-            )
-          }
-          guide={
-            trial === null && (
-              <section className="guide panel" aria-label="Case guide">
-                <div className="sectionTitle">
-                  <BookOpen />
-                  Evidence walkthrough
-                </div>
-                <p aria-live="polite">{guides[index]}</p>
-              </section>
-            )
-          }
-        />
+        {library ? (
+          <Library runs={runs} />
+        ) : (
+          <>
+            {trial === null && (
+              <a href="#cases" className="back-library">
+                <ArrowLeft /> All traces
+              </a>
+            )}
+            <Workspace
+              key={run.trace_id}
+              trial={trial !== null}
+              tools={
+                trial === null ? (
+                  <TraceCompare run={run} runs={runs} />
+                ) : undefined
+              }
+              run={run}
+              runs={runs}
+              selected={step}
+              action={
+                trial === null && (
+                  <div className="switcher">
+                    <button
+                      aria-label="Previous case"
+                      onClick={() =>
+                        (location.hash = runLink(
+                          runs[(index + runs.length - 1) % runs.length],
+                        ))
+                      }
+                    >
+                      <ChevronLeft />
+                    </button>
+                    <label htmlFor="case">
+                      Case {index + 1}/{runs.length}
+                    </label>
+                    <select
+                      id="case"
+                      value={index}
+                      onChange={(e) =>
+                        (location.hash = runLink(runs[Number(e.target.value)]))
+                      }
+                    >
+                      {runs.map((r, i) => (
+                        <option key={i} value={i}>
+                          {title(r)}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      aria-label="Next case"
+                      onClick={() =>
+                        (location.hash = runLink(
+                          runs[(index + 1) % runs.length],
+                        ))
+                      }
+                    >
+                      <ChevronRight />
+                    </button>
+                  </div>
+                )
+              }
+              guide={
+                trial === null && (
+                  <section className="guide panel" aria-label="Case guide">
+                    <div className="sectionTitle">
+                      <BookOpen />
+                      Evidence walkthrough
+                    </div>
+                    <p aria-live="polite">{guides[index]}</p>
+                  </section>
+                )
+              }
+            />
+          </>
+        )}
         <footer>
           Six synthetic, redacted traces · Authored fixtures with no recording
           date · No live model calls
