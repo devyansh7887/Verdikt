@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import math
 import random
 from collections import Counter, defaultdict
@@ -9,12 +11,13 @@ from itertools import combinations
 from statistics import mean
 from typing import Any
 
+from . import semantic
 from .rules import _graph
 
 Row = dict[str, Any]
 CATEGORIES = ("tool_misuse", "hallucination", "retry_exhaustion", "goal_drift")
 BINS = (*CATEGORIES, "other_failure", "no_failure", "unknown")
-METHODS = ("first_error", "last_error", "rules", "judge", "hybrid")
+METHODS = ("first_error", "last_error", "rules", "semantic", "judge", "hybrid")
 BINARY = ("pass", "fail")
 SEED = 290921
 
@@ -458,12 +461,29 @@ def predictions(row: Row) -> dict[str, tuple[str | None, dict[str, Row]]]:
             hybrid[k] = j if j.get("status") in BINARY else r
     graph = _graph(nodes)
     return {
+        "semantic": semantic.predict(masked),
         "first_error": selected(extreme(True)),
         "last_error": selected(extreme(False)),
         "rules": (rule_id, findings),
         "judge": (_target(linked, graph), judge),
         "hybrid": (None if conflicts else _target(targets, graph), hybrid),
     }
+
+
+def scored_predictions(
+    row: Row,
+) -> tuple[dict[str, tuple[str | None, dict[str, Row]]], bool]:
+    """Apply identical availability rules to the scorecard and human review queue."""
+    proposals = predictions(row)
+    available = any(
+        not finding.get("error_code")
+        and finding.get("status") in (*BINARY, "insufficient_data")
+        for finding in proposals["judge"][1].values()
+    )
+    if not available:
+        # A rules fallback alone cannot count as a combined prediction.
+        proposals["hybrid"] = (None, {})
+    return proposals, available
 
 
 def _valid(pointer: Row, nodes: dict[str, Row]) -> bool:
@@ -481,6 +501,22 @@ def _valid(pointer: Row, nodes: dict[str, Row]) -> bool:
     )
 
 
+def explanation_key(row: Row, method: str, sid: str, finding: Row) -> str:
+    """Invalidate human confirmation if either the model or its exact finding changes."""
+    source = (row.get("result") or {}).get("judge") or {}
+    identity = {
+        "evaluator": row["evaluator_id"],
+        "method": method,
+        "semantic": semantic.VERSION if method == "semantic" else None,
+        "judge": source.get("evaluator_id") if method in ("judge", "hybrid") else None,
+        "span": sid,
+        "finding": finding,
+    }
+    return hashlib.sha256(
+        json.dumps(identity, sort_keys=True, allow_nan=False).encode()
+    ).hexdigest()
+
+
 def score(rows: list[Row]) -> Row:
     selected = _eligible(rows)
     checked = [r for r in selected if r.get("outcome") in BINARY]
@@ -488,13 +524,14 @@ def score(rows: list[Row]) -> Row:
     observations: dict[str, list[tuple[str, int | None]]] = {k: [] for k in METHODS}
     decisions: dict[str, list[tuple[Row, Row, Row]]] = {k: [] for k in METHODS}
     pointers: dict[str, list[bool]] = {k: [] for k in METHODS}
+    support: dict[str, list[bool]] = {k: [] for k in METHODS}
     passes: Counter[str] = Counter()
     denominators: Counter[str] = Counter()
     counts: Counter[str] = Counter()
     targets = []
     human: list[tuple[Row, Row, Row]] = []
     for r in selected:
-        proposals = predictions(r)
+        proposals, available = scored_predictions(r)
         nodes = _by_span(r.get("spans", []))
         refs = [
             v
@@ -502,33 +539,35 @@ def score(rows: list[Row]) -> Row:
             if v.get("state", "submitted") == "submitted"
         ]
         counts["reviewed"] += bool(refs)
-        counts["steps"] += len(proposals["rules"][1])
-        available = any(
-            not v.get("error_code")
-            and v.get("status") in (*BINARY, "insufficient_data")
-            for v in proposals["judge"][1].values()
+        counts["double_reviewed"] += len(refs) >= 2
+        counts["single_reviewed"] += len(refs) == 1
+        choices = {(v.get("attribution_state"), v.get("candidate_id")) for v in refs}
+        disagreement = bool(r.get("disagreement")) or len(choices) > 1
+        counts["disagreements"] += disagreement
+        resolution = r.get("resolution") if disagreement and len(refs) >= 2 else None
+        counts["adjudicated"] += bool(resolution)
+        reference = resolution or (
+            refs[0] if len(refs) >= 2 and len(choices) == 1 else None
         )
+        counts["steps"] += len(proposals["rules"][1])
         counts["judge_runs"] += available
         target = None
         if r.get("split") == "locked" and r.get("outcome") == "fail":
-            choices = {
-                (v.get("attribution_state"), v.get("candidate_id")) for v in refs
-            }
             if not refs:
                 counts["unreviewed_failures"] += 1
-            elif len(choices) > 1 or refs[0].get("attribution_state") == "ambiguous":
+            elif len(refs) == 1:
+                counts["single_review_failures"] += 1
+            elif not reference:
+                counts["disputed_failures"] += 1
+            elif reference.get("attribution_state") == "ambiguous":
                 counts["ambiguous"] += 1
-            elif refs[0].get("attribution_state") == "candidate" and refs[0].get(
+            elif reference.get("attribution_state") == "candidate" and reference.get(
                 "candidate_id"
             ):
-                target = refs[0]["candidate_id"]
+                target = reference["candidate_id"]
                 targets.append(target)
             else:
                 counts["unlocalisable"] += 1
-        if not available:
-            # No combined prediction exists without the judge. Missing predictions
-            # remain misses on eligible failures but cannot imply safety on passes.
-            proposals["hybrid"] = (None, {})
         for name, (pred, findings) in proposals.items():
             if r.get("outcome") == "pass" and (
                 name not in ("judge", "hybrid") or available
@@ -541,6 +580,11 @@ def score(rows: list[Row]) -> Row:
                 observations[name].append(
                     (r["family"], int(pred == target) if target else None)
                 )
+            if r.get("support") and len(refs) >= 2:
+                for sid, finding in findings.items():
+                    vote = r["support"].get(explanation_key(r, name, sid, finding))
+                    if type(vote) is bool:
+                        support[name].append(vote)
             pointers[name].extend(
                 _valid(p, nodes)
                 for v in findings.values()
@@ -549,12 +593,18 @@ def score(rows: list[Row]) -> Row:
         reviewers = [_by_span(ref.get("step_labels", [])) for ref in refs]
         for a, b in combinations(reviewers, 2):
             human.extend((a[k], b[k], {}) for k in a.keys() & b.keys())
+        if len(refs) < 2:
+            continue
+        # Agreement always uses the original independent votes, never the resolution.
+        resolved = _by_span(resolution["step_labels"]) if resolution else {}
         for sid in sorted({k for reviewer in reviewers for k in reviewer}):
-            choices = {
+            step_choices = {
                 (v.get(sid, {}).get("status"), v.get(sid, {}).get("category"))
                 for v in reviewers
             }
-            gold = reviewers[0][sid] if len(choices) == 1 else {}
+            gold = resolved.get(sid) or (
+                reviewers[0][sid] if len(step_choices) == 1 else {}
+            )
             example = (
                 {}
                 if r["split"] == "locked"
@@ -589,7 +639,9 @@ def score(rows: list[Row]) -> Row:
             "interval": bootstrap(obs),
             "vs_rules": bootstrap(diff),
             "valid_pointers": ratio(sum(pointers[name]), len(pointers[name])),
-            "confirmed_support": ratio(0, 0, "no_explanation_reviews"),
+            "confirmed_support": ratio(
+                sum(support[name]), len(support[name]), "no_explanation_reviews"
+            ),
         }
     latencies = [r["latency_ms"] for r in selected if r.get("latency_ms") is not None]
 
@@ -600,7 +652,21 @@ def score(rows: list[Row]) -> Row:
             else None
         )
 
+    timed = [
+        r
+        for r in selected
+        if r.get("provider_latency_ms") is not None and r.get("provider_timed_attempts")
+    ]
+    timed_count = sum(r["provider_timed_attempts"] for r in timed)
     return {
+        "provider_timed_attempts": timed_count,
+        "provider_latency_ms": sum(
+            r["provider_latency_ms"] * r["provider_timed_attempts"] for r in timed
+        )
+        / timed_count
+        if timed_count
+        else None,
+        "provider_tokens": total("provider_tokens"),
         "runs": len(selected),
         "excluded": len(rows) - len(selected),
         "unknown": len(selected) - len(checked),
@@ -618,6 +684,12 @@ def score(rows: list[Row]) -> Row:
                 "steps",
                 "reviewed",
                 "judge_runs",
+                "single_reviewed",
+                "double_reviewed",
+                "disagreements",
+                "adjudicated",
+                "disputed_failures",
+                "single_review_failures",
                 "unreviewed_failures",
                 "ambiguous",
                 "unlocalisable",
@@ -646,15 +718,18 @@ def markdown(report: Row) -> str:
             [
                 f"{s['runs']} runs · {s['unknown']} unknown · {s['excluded']} excluded · {s['reviewed']} reviewed",
                 f"Independent success {metric(s['efficacy'])}. Unique locked failure targets {s['eligible']}.",
-                f"Provider attempts {s['attempts']} · Cost USD {s['cost_usd']} · Mean latency ms {s['latency_ms']}",
+                f"Double reviewed {s['double_reviewed']} · Single reviewed {s['single_reviewed']} · Disagreements {s['disagreements']} · Adjudicated {s['adjudicated']}",
+                f"Locked failures pending review {s['unreviewed_failures']} · Single review {s['single_review_failures']} · Disputed {s['disputed_failures']} · Ambiguous {s['ambiguous']} · Unlocalisable {s['unlocalisable']}",
+                f"Provider attempts {s['attempts']} · Cost USD {s['cost_usd'] if s['cost_usd'] is not None else 'unavailable'} · Tokens {s['provider_tokens'] if s['provider_tokens'] is not None else 'unavailable'}",
+                f"Mean local evaluation ms {s['latency_ms'] if s['latency_ms'] is not None else 'unavailable'} · Mean provider ms {s['provider_latency_ms'] if s['provider_latency_ms'] is not None else 'unavailable'} ({s['provider_timed_attempts']} timed attempts)",
                 "",
-                "| Method | Localisation | 95% interval | Coverage | Conditional accuracy | Spurious on passes | Step F1 |",
-                "|---|---|---|---|---|---|---|",
+                "| Method | Localisation | 95% interval | Coverage | Conditional accuracy | Spurious on passes | Step F1 | Human-confirmed support |",
+                "|---|---|---|---|---|---|---|---|",
             ]
         )
         for name, m in s["baselines"].items():
             lines.append(
-                f"| {name} ({m['status']}) | {metric(m['localisation'])} | {bounds(m['interval'])} | {metric(m['coverage'])} | {metric(m['conditional_accuracy'])} | {metric(m['spurious'])} | {metric(m['steps']['f1'])} |"
+                f"| {name} ({m['status']}) | {metric(m['localisation'])} | {bounds(m['interval'])} | {metric(m['coverage'])} | {metric(m['conditional_accuracy'])} | {metric(m['spurious'])} | {metric(m['steps']['f1'])} | {metric(m['confirmed_support'])} |"
             )
     if report.get("comparison"):
         p = report["comparison"]

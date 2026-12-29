@@ -36,6 +36,7 @@ export interface Steps extends Agreement, Scores {
   abstention: Ratio;
   adjusted_recall: Ratio;
   macro_f1: number | null;
+  unmatched: number;
   category: Record<string, Scores & { support: number }>;
 }
 export interface Baseline {
@@ -52,6 +53,15 @@ export interface Baseline {
   steps: Steps;
 }
 export interface Score {
+  single_reviewed?: number;
+  double_reviewed?: number;
+  disagreements?: number;
+  adjudicated?: number;
+  disputed_failures?: number;
+  single_review_failures?: number;
+  provider_latency_ms?: number | null;
+  provider_timed_attempts?: number;
+  provider_tokens?: number | null;
   judge_runs: number;
   unreviewed_failures: number;
   runs: number;
@@ -113,6 +123,7 @@ export interface Drift {
     baseline: number[];
     current: number[];
     contributions: number[];
+    windows?: { end: number; psi: number; warning: boolean }[];
   }[];
 }
 export interface Report {

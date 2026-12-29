@@ -12,6 +12,7 @@ import { Compare } from "./Compare";
 import type { Manifest, Report } from "./types";
 import { Estimate } from "./shared";
 import "./reports.css";
+import { Commands, destinations } from "../Commands";
 
 const views = ["Comparison", "Scorecard", "Drift"];
 function download(data: Report, format: "json" | "md") {
@@ -189,6 +190,7 @@ export default function Reports() {
               Runs
             </a>
           </nav>
+          <Commands actions={destinations} />
           <a className="review-link" href="#review">
             <ClipboardCheck />
             Review

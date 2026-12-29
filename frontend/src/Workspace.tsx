@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   ArrowDownRight,
   ArrowUpRight,
@@ -93,12 +93,46 @@ function Timeline({
     }
   }
   walk("", 0);
+  // Use offsets from the first timestamp before converting nanoseconds to numbers.
+  const timed =
+    spans.length && spans.every((s) => s.start_ns != null && s.end_ns != null);
+  const start = timed
+    ? spans.reduce(
+        (min, s) => (BigInt(s.start_ns!) < min ? BigInt(s.start_ns!) : min),
+        BigInt(spans[0].start_ns!),
+      )
+    : 0n;
+  const elapsed = (n: string) => Number(BigInt(n) - start);
+  const total = timed ? Math.max(...spans.map((s) => elapsed(s.end_ns!))) : 0;
   return (
     <section className="panel timeline">
       <div className="sectionTitle">
         <ListTree /> Execution timeline <small>{spans.length} spans</small>
       </div>
-      <div className="tree">
+      {total > 0 && (
+        <div className="time-scale" aria-label="Time from start">
+          <small>0 ms</small>
+          <small>{duration(total / 2000000)}</small>
+          <small>{duration(total / 1000000)}</small>
+        </div>
+      )}
+      <div
+        className={"tree" + (total > 0 ? " timed" : "")}
+        onKeyDown={(e) => {
+          if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
+          const items = Array.from(e.currentTarget.querySelectorAll("a"));
+          const at = items.indexOf(document.activeElement as HTMLAnchorElement);
+          if (at < 0) return;
+          e.preventDefault();
+          const next =
+            e.key === "Home"
+              ? 0
+              : e.key === "End"
+                ? items.length - 1
+                : at + (e.key === "ArrowUp" ? -1 : 1);
+          items[next]?.focus();
+        }}
+      >
         {nodes.map(({ s, depth }) => {
           const v = result?.verdicts.find((v) => v.span_id === s.span_id);
           return (
@@ -116,6 +150,27 @@ function Timeline({
                 <Status status={v?.category ? "fail" : s.status} />
               )}
               <code>{s.name}</code>
+              {total > 0 && (
+                <span className="span-id">{s.span_id.slice(-4)}</span>
+              )}
+              {total > 0 && (
+                <span className="range-track" aria-hidden="true">
+                  <i
+                    className={
+                      v?.recovered || s.recovered_by
+                        ? "gold"
+                        : tone(v?.category ? "fail" : s.status)
+                    }
+                    style={{
+                      left: (elapsed(s.start_ns!) / total) * 100 + "%",
+                      width:
+                        ((elapsed(s.end_ns!) - elapsed(s.start_ns!)) / total) *
+                          100 +
+                        "%",
+                    }}
+                  />
+                </span>
+              )}
               {v?.recovered || s.recovered_by ? (
                 <small className="gold">Recovered</small>
               ) : (
@@ -289,31 +344,35 @@ function SpanView({
           </p>
         )}
         {v?.recovered_by && <>Recovery {linked(v.recovered_by)}</>}
-        {v?.evidence.map((e, i) => {
-          const source = run.spans.find((p) => p.span_id === e.span_id);
-          const value = source?.[e.field as keyof Span];
-          const content = typeof value === "string" ? value : e.quote;
-          const j = [...content].slice(0, e.start).join("").length;
-          return (
-            <div className="quote" key={i}>
-              <a href={runLink(run, e.span_id)}>
-                {source?.name} / {e.field}
-                <ArrowUpRight />
-              </a>
-              <pre>
-                {content.slice(j, j + e.quote.length) === e.quote ? (
-                  <>
-                    {content.slice(0, j)}
-                    <mark>{e.quote}</mark>
-                    {content.slice(j + e.quote.length)}
-                  </>
-                ) : (
-                  e.quote
-                )}
-              </pre>
-            </div>
-          );
-        })}
+        {!!v?.evidence.length && (
+          <div className="excerpts">
+            {v.evidence.map((e, i) => {
+              const source = run.spans.find((p) => p.span_id === e.span_id);
+              const value = source?.[e.field as keyof Span];
+              const content = typeof value === "string" ? value : e.quote;
+              const j = [...content].slice(0, e.start).join("").length;
+              return (
+                <div className="quote" key={i}>
+                  <a href={runLink(run, e.span_id)}>
+                    {source?.name} / {e.field}
+                    <ArrowUpRight />
+                  </a>
+                  <pre>
+                    {content.slice(j, j + e.quote.length) === e.quote ? (
+                      <>
+                        {content.slice(0, j)}
+                        <mark>{e.quote}</mark>
+                        {content.slice(j + e.quote.length)}
+                      </>
+                    ) : (
+                      e.quote
+                    )}
+                  </pre>
+                </div>
+              );
+            })}
+          </div>
+        )}
         {v?.path && v.path.length > 1 && (
           <>
             <h3>Path to output</h3>
@@ -376,10 +435,14 @@ export function Workspace({
   run,
   runs,
   selected,
+  action,
+  guide,
 }: {
   run: Detail;
   runs: Run[];
   selected?: string;
+  action?: ReactNode;
+  guide?: ReactNode;
 }) {
   const { spans, result, check } = run;
   const latest =
@@ -471,6 +534,7 @@ export function Workspace({
             )}{" "}
             <Badge status={run.outcome} />
           </h1>
+          {action}
           {pair && (
             <a className="secondary" href={runLink(pair)}>
               <GitFork />
@@ -512,9 +576,16 @@ export function Workspace({
         </button>
       </div>
       <div className={"workspace " + (steps ? "steps" : "evidence")}>
-        <Timeline run={run} current={current} select={() => toggle(false)} />
+        <aside className="trace-aside">
+          <Timeline run={run} current={current} select={() => toggle(false)} />
+          {guide}
+        </aside>
         <div className="inspection">
-          <section className="panel attribution">
+          <section
+            className={
+              "panel attribution " + (attribution === "candidate" ? "hit" : "")
+            }
+          >
             <div className="sectionTitle">
               <ScanSearch />
               Failure attribution <small>Deterministic rules</small>

@@ -27,7 +27,7 @@
   max-width: none;
   width: 100%;
   min-width: 0;
-  color: #192131;
+  color: var(--text);
 }
 .reports .result-meta {
   margin-top: 26px;
@@ -91,7 +91,7 @@
 }
 .reports .pair-list button:hover,
 .reports .two a:hover {
-  background: #f5f7fa;
+  background: #212e37;
 }
 .reports .pair-list button[aria-pressed="true"],
 .reports td button[aria-pressed="true"] {
@@ -133,7 +133,7 @@
   width: 100%;
   border: 1px solid var(--edge);
   padding: 10px 12px;
-  border-radius: 8px;
+  border-radius: 5px;
 }
 .reports .data-scroll {
   overflow: auto;

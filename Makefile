@@ -29,8 +29,8 @@ test-rules:
 test:
 	.venv/bin/pytest -qs backend/tests
 check:
-	.venv/bin/ruff check backend sdk_examples tools/smoke.py tools/verify.py tools/review_e2e.py tools/judge_smoke.py tools/offline_judge.py tools/evaluate.py tools/benchmark.py tools/demo_data.py tools/serve_demo.py tools/restore_check.py tools/operations.py tools/prepare_review.py tools/gate_summary.py tools/developer_pilot.py tools/validate_review.py
-	.venv/bin/mypy --ignore-missing-imports --explicit-package-bases backend/app backend/tests sdk_examples tools/smoke.py tools/verify.py tools/review_e2e.py tools/judge_smoke.py tools/offline_judge.py tools/evaluate.py tools/benchmark.py tools/demo_data.py tools/serve_demo.py tools/restore_check.py tools/operations.py tools/prepare_review.py tools/gate_summary.py tools/developer_pilot.py tools/validate_review.py
+	.venv/bin/ruff check backend sdk_examples tools/smoke.py tools/verify.py tools/review_e2e.py tools/judge_smoke.py tools/offline_judge.py tools/evaluate.py tools/benchmark.py tools/demo_data.py tools/serve_demo.py tools/restore_check.py tools/operations.py tools/prepare_review.py tools/gate_summary.py tools/developer_pilot.py tools/validate_review.py tools/semantic_eval.py tools/replay_release.py
+	.venv/bin/mypy --ignore-missing-imports --explicit-package-bases backend/app backend/tests sdk_examples tools/smoke.py tools/verify.py tools/review_e2e.py tools/judge_smoke.py tools/offline_judge.py tools/evaluate.py tools/benchmark.py tools/demo_data.py tools/serve_demo.py tools/restore_check.py tools/operations.py tools/prepare_review.py tools/gate_summary.py tools/developer_pilot.py tools/validate_review.py tools/semantic_eval.py tools/replay_release.py
 	.local/node/bin/npm --prefix frontend run build
 e2e:
 	cd frontend && npm run e2e
@@ -71,6 +71,7 @@ test-gate:
 demo:
 	.venv/bin/python tools/demo_data.py
 	cd frontend && ./node_modules/.bin/vite build demo --outDir ../../.local/demo --base ./ --emptyOutDir
+	.venv/bin/python tools/replay_release.py
 	.venv/bin/python -c "import shutil; shutil.make_archive('.local/verdikt-replay', 'zip', '.local/demo')"
 	.venv/bin/python tools/serve_demo.py
 demo-test: demo
@@ -92,3 +93,9 @@ prepare-review:
 .PHONY: validate-review
 validate-review:
 	.venv/bin/python tools/validate_review.py
+
+.PHONY: semantic-eval extended-study
+semantic-eval:
+	.venv/bin/python tools/semantic_eval.py
+extended-study:
+	.venv/bin/python -m sdk_examples.extended

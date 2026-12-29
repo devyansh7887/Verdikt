@@ -10,7 +10,8 @@ from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import Connection
 
-from . import db, metrics, receipts
+from . import db, metrics, receipts, semantic
+from .accounting import usage
 from .db import digest, sql
 
 router = APIRouter(tags=["Evaluation"])
@@ -50,7 +51,7 @@ def enrich(c: Connection, doc: dict) -> list[dict]:
                 raise ValueError("split leakage")
         row = sql(
             c,
-            """SELECT s.meta,(SELECT count(*) FROM judge_attempts a WHERE a.trace_id=s.trace_id AND a.revision=s.revision) AS attempts,x.result,x.latency_ms,run.last_received
+            """SELECT s.meta,x.result,x.latency_ms,run.last_received
             FROM snapshots s JOIN runs run USING(trace_id,revision)
             JOIN jobs j USING(trace_id,revision) JOIN run_results x USING(trace_id,revision,evaluator_id)
             WHERE s.trace_id=:t AND s.revision=:r AND j.evaluator_id=:e AND j.state='done'
@@ -92,6 +93,31 @@ def enrich(c: Connection, doc: dict) -> list[dict]:
             labels.append(
                 {**rec._mapping, "step_labels": [dict(x) for x in steps.mappings()]}
             )
+        disagreement = False
+        resolution = None
+        support = {}
+        if len(labels) >= 2:
+            rnd = labels[0]["round"]
+            disagreement = bool(
+                sql(
+                    c,
+                    "SELECT 1 FROM disagreements WHERE round=:n AND trace_id=:t AND revision=:r",
+                    n=rnd,
+                    t=t,
+                    r=r,
+                ).first()
+            )
+            for post in sql(
+                c,
+                "SELECT kind,item,decision FROM post_reviews WHERE round=:n AND trace_id=:t AND revision=:r",
+                n=rnd,
+                t=t,
+                r=r,
+            ):
+                if post.kind == "resolve":
+                    resolution = post.decision
+                else:
+                    support[post.item] = post.decision["supported"]
         result = row.result
         extra = sql(
             c,
@@ -112,9 +138,11 @@ def enrich(c: Connection, doc: dict) -> list[dict]:
                 "spans": db.snapshot(c, t, r),
                 "result": result,
                 "labels": labels,
-                "attempts": row.attempts,
+                "disagreement": disagreement,
+                "resolution": resolution,
+                "support": support,
+                **usage(c, t, r, extra["evaluator_id"] if extra else None),
                 "latency_ms": row.latency_ms,
-                "cost_usd": None if row.attempts else 0,
             }
         )
     if (
@@ -239,10 +267,18 @@ def generate(body: Request) -> dict:
             and any(r["check_version"] != body.check_version for r in rows)
         ):
             raise HTTPException(422, "cohort_mismatch")
-        labels = digest({"reviews": [r["labels"] for r in rows]})
+        labels = digest(
+            {
+                "reviews": [
+                    (r["labels"], r["disagreement"], r["resolution"], r["support"])
+                    for r in rows
+                ]
+            }
+        )
         config = {
             **body.model_dump(),
-            "metrics_version": "v3",
+            "metrics_version": "v4",
+            "semantic_version": semantic.VERSION,
             "judge_evaluator": next(
                 (
                     r["result"]["judge"]["evaluator_id"]
@@ -256,7 +292,16 @@ def generate(body: Request) -> dict:
             "inputs": digest(
                 {
                     "results": [
-                        (r["outcome"], r["result"], r["attempts"], r["latency_ms"])
+                        (
+                            r["outcome"],
+                            r["result"],
+                            r["attempts"],
+                            r["latency_ms"],
+                            r["provider_latency_ms"],
+                            r["provider_timed_attempts"],
+                            r["provider_tokens"],
+                            r["cost_usd"],
+                        )
                         for r in rows
                     ]
                 }

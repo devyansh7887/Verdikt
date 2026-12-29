@@ -9,7 +9,7 @@
 }
 .review-heading {
   font-weight: 560;
-  color: #45516a;
+  color: #bdcad6;
   font-size: 13px;
 }
 .blind {
@@ -21,7 +21,7 @@
 .blind .rubric {
   padding: 14px 18px;
   margin-bottom: 16px;
-  color: #405170;
+  color: var(--soft);
   line-height: 1.6;
 }
 .blind .rubric li + li {
@@ -49,13 +49,13 @@
 .decisions button {
   width: 100%;
   text-align: left;
-  border-radius: 7px;
+  border-radius: 4px;
   padding: 12px 10px;
   color: inherit;
   overflow-wrap: anywhere;
 }
 .decisions button:hover {
-  background: #f7f8fa;
+  background: var(--base);
 }
 .decisions button[aria-current="true"] {
   background: var(--pale);
@@ -87,19 +87,17 @@
     400 14px/1.45 "Inter Variable",
     sans-serif;
   color: inherit;
-  background: #fff;
-  border: 1px solid #d7dde8;
-  border-radius: 8px;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 5px;
   padding: 10px 12px;
   margin-top: 7px;
   resize: vertical;
 }
 .blind .excerpt textarea {
-  background: #f5f7fb;
-  border-color: #edf0f5;
-  font:
-    13px/1.45 Menlo,
-    monospace;
+  background: var(--base);
+  border-color: var(--edge);
+  font: 13px/1.45 var(--mono);
   overflow-wrap: anywhere;
   min-height: 43px;
 }
@@ -108,7 +106,7 @@
 }
 .blind .excerpt b {
   font-weight: 550;
-  color: #49566d;
+  color: #bdcad6;
 }
 .blind .excerpt {
   min-width: 0;

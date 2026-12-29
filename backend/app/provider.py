@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING
 from psycopg.types.json import Jsonb
 from sqlalchemy import Connection
 
-from . import db, judge
+from . import accounting, db, judge
 from .db import sql
 
 if TYPE_CHECKING:
@@ -30,6 +30,8 @@ class Settings:
     datasets: frozenset[str] = frozenset()
     daily: int = 0
     calls: int = 20
+    input_price: str | None = None
+    output_price: str | None = None
 
     @classmethod
     def read(cls) -> Settings:
@@ -52,6 +54,8 @@ class Settings:
             ),
             limit("DAILY_TOKEN_LIMIT", "0"),
             limit("MAX_CALLS_PER_RUN", "20"),
+            accounting.rate(os.getenv("JUDGE_INPUT_USD_PER_MILLION", "")),
+            accounting.rate(os.getenv("JUDGE_OUTPUT_USD_PER_MILLION", "")),
         )
 
     def blocked(self) -> str:
@@ -83,6 +87,8 @@ class Settings:
             "calls": self.calls,
             "max_output_tokens": judge.MAX_OUTPUT_TOKENS,
             "profile": "local-then-retrospective-v2",
+            "input_per_million": self.input_price,
+            "output_per_million": self.output_price,
         }
 
 
@@ -270,11 +276,16 @@ class Runtime:
             with db.engine.begin() as c:
                 record = sql(
                     c,
-                    """UPDATE judge_attempts SET state=:state,latency_ms=:ms,used_tokens=:used
+                    """UPDATE judge_attempts SET state=:state,latency_ms=:ms,used_tokens=:used,billing=:billing
                     WHERE id=:id RETURNING reserved,day""",
                     id=attempt,
                     state=state,
                     ms=latency,
+                    billing=Jsonb(
+                        accounting.bill(
+                            usage, self.cfg.input_price, self.cfg.output_price
+                        )
+                    ),
                     used=used,
                 ).first()
                 if record and used:

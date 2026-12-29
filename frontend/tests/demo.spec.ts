@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { audit } from "./accessibility";
 test.skip(!process.env.WITH_DEMO, "requires standalone static build");
-for (const width of [1440, 390]) {
+for (const width of [1440, 390, 320]) {
   test("read-only keyboard replay " + width, async ({ page }) => {
     const requests: string[] = [];
     const errors: string[] = [];
@@ -29,6 +29,18 @@ for (const width of [1440, 390]) {
       path: "../.local/replay-" + width + ".png",
       fullPage: true,
     });
+    const studyButton = page.getByRole("button", { name: "Study" });
+    await studyButton.click();
+    const panel = page.getByRole("dialog", { name: "Paired lookup study" });
+    await expect(panel).toBeVisible();
+    await expect(panel).toContainText("+51.7 percentage points");
+    await expect(panel).toContainText(
+      "Human review of failure localisation is pending",
+    );
+    await audit(page);
+    await page.screenshot({ path: "../.local/study-" + width + ".png" });
+    await panel.getByRole("button", { name: "Close study" }).click();
+    await expect(studyButton).toBeFocused();
     const cases = page.locator("#case");
     await cases.focus();
     await page.keyboard.press("m");
@@ -62,7 +74,9 @@ test("timing trial suppresses walkthrough and locks one case", async ({
   const id = "00000000000000000000000000000006";
   await page.goto("http://127.0.0.1:5175/?trial=" + id);
   await expect(page.locator("h1")).toContainText("Investigation");
-  await expect(page.locator(".guide, #case")).toHaveCount(0);
+  await expect(
+    page.locator(".guide, #case, .cmd, .study-link, .study"),
+  ).toHaveCount(0);
   await expect(page).toHaveTitle("Investigation · Verdikt replay");
   await expect(page.getByRole("heading", { name: /Candidate/ })).toBeVisible();
   await audit(page);
@@ -78,4 +92,32 @@ test("timing trial suppresses walkthrough and locks one case", async ({
   );
   await page.goto("http://127.0.0.1:5175/?trial=invalid");
   await expect(page.getByText("Unknown trial.")).toBeVisible();
+});
+
+test("command palette and timeline navigate by keyboard", async ({ page }) => {
+  await page.goto("http://127.0.0.1:5175/");
+  await page.getByRole("button", { name: "Commands" }).click();
+  const filter = page.getByRole("combobox", { name: "Find command" });
+  await expect(filter).toBeFocused();
+  await filter.fill("replay");
+  await page.keyboard.press("ArrowDown");
+  await expect(
+    page.getByRole("listbox").getByRole("option", { selected: true }),
+  ).toContainText("replay 2");
+  await audit(page);
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#case")).toHaveValue("1");
+  await page.keyboard.press("Control+k");
+  await filter.fill("nonexistent");
+  await expect(page.getByRole("dialog")).toContainText("No matching commands");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.getByRole("button", { name: "Previous case" }).click();
+  await expect(page.locator("#case")).toHaveValue("0");
+  const spans = page.locator(".tree a");
+  await spans.first().focus();
+  await page.keyboard.press("End");
+  await expect(spans.last()).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(spans.last()).toHaveAttribute("aria-current", "true");
 });

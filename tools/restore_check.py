@@ -49,7 +49,7 @@ def main() -> None:
             ).scalar_one()
             assert (
                 c.execute(text("SELECT version_num FROM alembic_version")).scalar_one()
-                == "v6"
+                == "v7"
             )
         db.dispose()
     finally:

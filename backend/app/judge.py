@@ -370,6 +370,8 @@ class Gemini:
                     "promptTokenCount",
                     "candidatesTokenCount",
                     "thoughtsTokenCount",
+                    "cachedContentTokenCount",
+                    "toolUsePromptTokenCount",
                 )
                 if type(usage.get(k)) is int and usage[k] >= 0
             }

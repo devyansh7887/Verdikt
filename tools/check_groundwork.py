@@ -1,10 +1,10 @@
 """Read a pinned local Git snapshot. No repository code or model is run."""
 from pathlib import Path
-import argparse, json, subprocess, hashlib
+import argparse, json, subprocess, hashlib, os
 from collections import defaultdict
 
 REV = 'b91ab7d8a241d04172f8a6e4b4c4bc75bcdacd54'
-ROOT = '/Users/devyansh/Desktop/Projects/Groundwork/groundwork'
+ROOT = os.environ.get('GROUNDWORK_REPO', '../../Groundwork/groundwork')
 BASE = 'docs/phase2/continuation/'
 
 def require(condition, message):

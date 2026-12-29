@@ -11,7 +11,7 @@ jobs:
         with:
           persist-credentials: false
       - run: make up
-      - run: make smoke collect-local evaluate-offline test check test-gate benchmark operations prepare-review validate-review
+      - run: make smoke collect-local evaluate-offline semantic-eval extended-study test check test-gate benchmark operations prepare-review validate-review
       - name: Show aggregate pilot counts
         if: always() && hashFiles('.local/gate-summary.md') != ''
         run: cat .local/gate-summary.md >> "$GITHUB_STEP_SUMMARY"
@@ -19,7 +19,7 @@ jobs:
           export PATH="$PWD/.local/node/bin:$PATH"
           cd frontend
           ./node_modules/.bin/playwright install chromium --only-shell
-          WITH_REPORTS=1 USE_CHROMIUM=1 npm run e2e
+          WITH_REPORTS=1 WITH_EXTENDED=1 USE_CHROMIUM=1 npm run e2e
       - run: USE_CHROMIUM=1 make review-e2e demo-test
       - if: always()
         run: make down

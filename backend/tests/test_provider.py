@@ -7,7 +7,7 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
-from app import db, judge, provider, worker
+from app import accounting, db, judge, provider, worker
 from app.api import app
 from app.ingest import JSON, decode
 from fastapi.testclient import TestClient
@@ -26,7 +26,11 @@ CFG = provider.Settings(
 
 class Fake:
     def __init__(self) -> None:
-        self.last_usage = {"totalTokenCount": 27}
+        self.last_usage = {
+            "totalTokenCount": 27,
+            "promptTokenCount": 20,
+            "candidatesTokenCount": 7,
+        }
         self.calls: list[judge.Context] = []
 
     def __call__(self, ctx: judge.Context) -> dict:
@@ -86,7 +90,7 @@ def test_budget_reservation_is_atomic() -> None:
 
 
 def test_end_to_end_supplement(monkeypatch: pytest.MonkeyPatch) -> None:
-    cfg = replace(CFG, calls=2)
+    cfg = replace(CFG, calls=2, input_price="1", output_price="2")
     fake = Fake()
     rt = provider.Runtime(cfg, fake)
     rt.start()
@@ -139,6 +143,12 @@ def test_end_to_end_supplement(monkeypatch: pytest.MonkeyPatch) -> None:
             ).scalar_one()
             == 4
         )
+        report = accounting.usage(c, t, 1)
+        assert accounting.usage(c, t, 1, rt.eid) == report
+        assert accounting.usage(c, t, 1, "different-evaluator")["attempts"] == 0
+        assert report["provider_timed_attempts"] == report["attempts"] == 2
+        assert report["provider_tokens"] == 54
+        assert report["cost_usd"] == pytest.approx(0.000068)
         assert "offline-test" not in str(
             db.sql(
                 c, "SELECT config FROM evaluators WHERE id=:e", e=rt.eid

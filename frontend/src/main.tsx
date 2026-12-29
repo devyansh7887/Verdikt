@@ -28,6 +28,8 @@ import {
 } from "./data";
 import { Workspace, Badge } from "./Workspace";
 
+import { Commands, destinations, go } from "./Commands";
+
 function JudgeStatus() {
   const [health, setHealth] = useState<{
     judge: string;
@@ -422,6 +424,26 @@ export default function App() {
             )}
           </nav>
           <JudgeStatus />
+          <Commands
+            actions={[
+              ...destinations,
+              { name: "import  Load trace", run: () => open(true) },
+              ...(detail && !explorer && detail.trace_id === id
+                ? detail.spans.map((s) =>
+                    go(
+                      "span " + s.span_id.slice(-4) + "  " + s.name,
+                      runLink(detail, s.span_id),
+                    ),
+                  )
+                : []),
+              ...(runs || []).map((r) =>
+                go(
+                  "open  " + title(r) + "  " + r.trace_id.slice(0, 8),
+                  runLink(r),
+                ),
+              ),
+            ]}
+          />
           <a className="review-link" href="#reports">
             <ChartNoAxesColumn />
             Reports
@@ -430,7 +452,11 @@ export default function App() {
             <ClipboardCheck />
             Review
           </a>
-          <button className="primary" onClick={() => open(true)}>
+          <button
+            className="primary"
+            aria-label="Import trace"
+            onClick={() => open(true)}
+          >
             <Upload />
             Import trace
           </button>

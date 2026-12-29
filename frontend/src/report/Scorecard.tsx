@@ -99,6 +99,11 @@ function Detection({ steps: s }: { steps: Steps }) {
           </tbody>
         </Table>
       </div>
+      <p>
+        Category scores cover human-labelled failures. Predictions of failure on
+        steps marked as passing are counted separately ({s.unmatched}{" "}
+        unmatched).
+      </p>
       <Table title="Failure categories">
         <thead>
           <tr>
@@ -153,6 +158,14 @@ export function Scorecard({ score: s }: { score: Score }) {
             failures · {s.judge_runs} judged · {s.ambiguous} ambiguous ·{" "}
             {s.unlocalisable} unlocalisable · {s.excluded} excluded
           </p>
+          {s.double_reviewed != null && (
+            <p>
+              {s.single_reviewed} single reviews · {s.double_reviewed} double
+              reviews · {s.disagreements} disagreements · {s.adjudicated}{" "}
+              adjudicated · {s.disputed_failures} disputed failures ·{" "}
+              {s.single_review_failures} failures with one reviewer
+            </p>
+          )}
           <Table title="Localisation methods">
             <thead>
               <tr>
@@ -163,6 +176,7 @@ export function Scorecard({ score: s }: { score: Score }) {
                 <th>Correct when predicted</th>
                 <th>Spurious on passes</th>
                 <th>Valid citations</th>
+                <th>Reviewer support</th>
               </tr>
             </thead>
             <tbody>
@@ -197,6 +211,9 @@ export function Scorecard({ score: s }: { score: Score }) {
                   <td>
                     <Estimate metric={m.valid_pointers} />
                   </td>
+                  <td>
+                    <Estimate metric={m.confirmed_support} />
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -206,7 +223,13 @@ export function Scorecard({ score: s }: { score: Score }) {
             {s.latency_ms == null
               ? "unavailable"
               : s.latency_ms.toFixed(2) + " ms"}{" "}
-            · Provider attempts {s.attempts ?? "unavailable"} · Cost{" "}
+            · Provider attempts {s.attempts ?? "unavailable"} · Mean provider
+            latency{" "}
+            {s.provider_latency_ms == null
+              ? "unavailable"
+              : s.provider_latency_ms.toFixed(2) + " ms"}{" "}
+            ({s.provider_timed_attempts ?? 0} timed) · Tokens{" "}
+            {s.provider_tokens ?? "unavailable"} · Estimated cost{" "}
             {s.cost_usd == null ? "unavailable" : "$" + s.cost_usd}
           </p>
         </div>
@@ -272,6 +295,24 @@ export function DriftPanel({ drift: d }: { drift: Drift }) {
               {g.runs} runs · {g.capture_profile} · Evaluator{" "}
               <code>{g.evaluator_id.slice(0, 12)}</code> · PSI {number(g.psi)}
             </p>
+            {g.windows?.length ? (
+              <details open>
+                <summary>Recent windows</summary>
+                <ul>
+                  {g.windows.slice(-8).map((w) => (
+                    <li key={w.end}>
+                      Arrival {w.end} · PSI {w.psi.toFixed(4)} ·{" "}
+                      {w.warning ? "Warning" : "No warning"}
+                    </li>
+                  ))}
+                </ul>
+                <p>
+                  Latest window ends{" "}
+                  {g.runs - g.windows[g.windows.length - 1].end} arrivals before
+                  the last run. Adjacent windows share 75 runs.
+                </p>
+              </details>
+            ) : null}
             {g.psi != null && (
               <Table title="PSI contributions">
                 <thead>
