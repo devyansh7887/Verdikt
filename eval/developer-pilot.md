@@ -20,7 +20,7 @@ make demo
 PYTHONPATH=backend:. .venv/bin/python -m tools.developer_pilot freeze
 ```
 
-Open a fresh terminal for each seat. Run the following with the appropriate unused number. The facilitator should open only the requested trial URL when displayed and close it before continuing. The time includes opening the link. Use the last four digits of a span ID. No identifying information. The facilitator may supervise, never coach. Read the same prompt aloud before each case.
+Open a fresh terminal for each seat. Run the following with the appropriate unused number. The facilitator should open only the requested trial URL when displayed and close it before continuing. The time includes opening the link. Enter the complete span ID or its last four digits. No identifying information. The facilitator may supervise, never coach. Read the same prompt aloud before each case.
 
 ```sh
 PYTHONPATH=backend:. .venv/bin/python -m tools.developer_pilot run 1

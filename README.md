@@ -48,7 +48,7 @@ The Phase 1 gate gave 58 pytest passes and six Playwright passes. Wrong target a
 
 ### Container option and boundaries
 
-Docker Compose is supplied but untested locally. Stop native services, provide random distinct hex POSTGRES_PASSWORD, INGEST_TOKEN and REVIEW_TOKEN in .env, then use `docker compose up --build`. It has a separate volume. The container build excludes the private checkout, so use native mode for Groundwork. No Docker socket, host repository mount or inference transport is needed. CI is manual and has not run remotely.
+Docker Compose was verified on Linux ARM64 in a local VM. Stop native services first. Use the generated .env or provide distinct random hex POSTGRES_PASSWORD, INGEST_TOKEN, REVIEW_TOKEN and RECEIPT_KEY values (32 random bytes each). Keep the receipt key stable across restarts. Run `docker compose config -q`, then `docker compose up --build -d --wait`. The database has a separate volume. The proxy preserves the original loopback Host header. Check both `curl -fsS http://127.0.0.1:5173/readyz` and `curl -fsS http://127.0.0.1:8010/readyz`. Run `docker compose stop` before returning to native mode. The container build excludes the private checkout, so use native mode for Groundwork. No Docker socket, host repository mount or inference transport is needed. CI is manual and has not run remotely.
 
 No automatic retention purge. The local DELETE endpoint requires reviewer cookie, matching confirm query, X-Verdikt set to 1 and direct reviewer bearer authorization. Independently imported runtime records remain separate. Signed local receipts and comparison reports are available in native mode. Public deployment is pending. See STATUS.md for checks and next actions.
 
@@ -109,3 +109,11 @@ bin/verdikt report --manifest .local/study.json --format markdown
 The CI pilot marks every pair must-pass using a command-line policy, preserving the original manifest. Exit 0 means the comparison passed, 1 means a known policy failure and 2 means inconclusive. Both 1 and 2 block CI. Study comparisons are exploratory. The generated JSON contains identifiers. Keep it local.
 
 For independent reviewers, `make prepare-review ROUND=2` creates a proposal once at .local/study-review-2.json. Use an unused round number. This includes both versions from every locked family, 40 runs per reviewer. Before importing via the private manifest procedure above, confirm two independent reviewers are ready and have avoided the detailed reports. The import seals these traces until closure. Do not issue yourself a second identity. Never tune against the locked cases.
+
+### Validation without participants
+
+After collecting and evaluating the local study, run `make validate-review` **before** importing a real review round. It exercises the 40 held-out runs, balances the two versions between reviewers, verifies signed checks, constructs judge inputs offline and rolls back. There are 38 usable task instructions and two redacted instructions. The latter must abstain when constructing judge inputs. This check creates no persistent invitation, annotation or model call.
+
+The [developer timing protocol](eval/developer-pilot.md) uses an isolated replay and a ten-minute limit. It is a supervised rehearsal with two synthetic cases. Run `PYTHONPATH=backend:. .venv/bin/python -m tools.developer_pilot summary` after freezing. An empty result means no participants have been measured. Participation and independent review require real people.
+
+The browser suite includes automated accessibility checks with pinned axe-core. To match the CI browser, install the Playwright Chromium headless shell from frontend with `./node_modules/.bin/playwright install chromium --only-shell`, then run `USE_CHROMIUM=1 WITH_REPORTS=1 make e2e review-e2e demo-test` from the project root. Chrome remains the native default.
