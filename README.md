@@ -1,6 +1,6 @@
 # Verdikt
 
-Inspect a failed agent run, follow the evidence to an earlier action, and see when the record cannot support a diagnosis. Phase 1 runs entirely on local rules. No provider key is needed.
+Inspect a failed agent run, follow the evidence to an earlier action, and see when the record cannot support a diagnosis. Local rules are the default. Blind review and offline judge validation are available. No provider key is needed.
 
 ## Run on Apple Silicon
 
@@ -50,4 +50,38 @@ The last full gate gave 58 pytest passes and six Playwright passes. Wrong target
 
 Docker Compose is supplied but untested locally. Stop native services, provide random distinct hex POSTGRES_PASSWORD, INGEST_TOKEN and REVIEW_TOKEN in .env, then use `docker compose up --build`. It has a separate volume. The container build excludes the private checkout, so use native mode for Groundwork. No Docker socket, host repository mount or inference transport is needed. CI is manual and has not run remotely.
 
-No automatic retention purge. The local DELETE endpoint requires reviewer cookie, matching confirm query, X-Verdikt set to 1 and direct reviewer bearer authorization. Independently imported runtime records remain separate. Human review, model judgment, study splits, signed receipts, public deployment and comparative reporting are outside this milestone. See STATUS.md for checks and next actions.
+No automatic retention purge. The local DELETE endpoint requires reviewer cookie, matching confirm query, X-Verdikt set to 1 and direct reviewer bearer authorization. Independently imported runtime records remain separate. Signed receipts, public deployment and comparative reporting are outside this milestone. See STATUS.md for checks and next actions.
+
+## Phase 2 • independent review and offline judgment
+
+After `make up` and `make smoke`, run `make review-training` once. Round 1 contains six synthetic development cases per reviewer. It is already frozen in the original workspace. Open [Blind review](http://127.0.0.1:5173/#review) in a separate browser profile and paste your private code from .local/review-1.txt. The second invitation belongs to a different person. Do not use both identities to create agreement data.
+
+1. Read [rubric v1](eval/rubric.md). Work through the first assignment. Choose Pass, Fail or Insufficient data per action. Select literal text and click Cite, or cite a whole field. Give a short explanation. For example, “The response omits the requested value” describes missing evidence. Flag infrastructure failures separately.
+2. Save draft and resume as needed. Lock & reveal freezes local decisions and shows the recorded check. Review recovery and relevance, then select the earliest supported linked failure or an abstention. A failed check alone cannot establish fault.
+3. Add the run rationale and submit once. Skip requires a reason. Compare results after everyone finishes. Sign out before returning to the investigator. Stale writes return 409. Reload excludes affected pending assignments from the old round without transferring labels.
+
+### Private manifests and exports
+
+Use [the strict schema](eval/manifest.schema.json) to prepare a private file under .local. Pick a fresh positive round number. Assign related tasks, both versions, repeats and paraphrases to one family before reviewing. The importer checks family, trace and known task IDs across rounds. Family assignment remains a human responsibility. Synthetic and historical sources are development-only. Keep excluded cases with reasons. Start with fully settled runs.
+
+```sh
+set -a
+source .env
+set +a
+export PYTHONPATH=backend:.
+.venv/bin/python -m app.review import .local/manifest.json
+# After all assignments in round 2 have been submitted or skipped
+.venv/bin/python -m app.review export 2 .local/round-2.json
+```
+
+The import creates private .local/round-2-review-N.txt invitations for round 2. A round stores its rubric, evaluator identity, selection, immutable manifest hash and independent submissions. Closure stores the export, SHA-256 and field-level disagreements. Export checks integrity and refuses overwrite. Review notes and quotes are private. Assigned snapshots are protected from normal deletion. Browser sessions expire after eight hours. Use isolated profiles. Server-side access restrictions protect real pending assignments across explorer sessions. Synthetic practice remains visible in the ordinary explorer and cannot qualify for a locked cohort.
+
+### Judge controls
+
+`make judge-demo` runs three synthetic protocol checks with a fake provider. `make test-judge` exercises the [Gemini REST](https://ai.google.dev/api/generate-content) [structured-output](https://ai.google.dev/gemini-api/docs/structured-output) contract with offline responses. The adapter sends only allowlisted task and step fields, limits context to 8192 bytes and records omissions. Retrospective relevance uses separate downstream context. Literal pointer offsets are computed locally. Failure reasons remain visible. The UI displays supplementary findings and differences from rules. Rule attribution is preserved.
+
+Paid inference is **off**. Do not run judge-smoke or enable a live worker without explicit permission. Startup fails closed unless JUDGE_MODE, VERDIKT_PAID_APPROVAL, ALLOW_EXTERNAL_CONTENT, JUDGE_DATASETS, GEMINI_API_KEY, GEMINI_MODEL, DAILY_TOKEN_LIMIT and MAX_CALLS_PER_RUN all permit use. An enabled worker would send a constant probe at startup. The selected model must support disabled thinking. Historical data is denied. The ordinary UI never schedules paid work. A separately authorized request would require the reviewer cookie, direct admin bearer, CSRF header and the matching ready evaluator ID from /readyz at POST /api/runs/{trace}/evaluate with revision and evaluator_id.
+
+Reservations serialize against a UTC daily token ledger and per-trace attempt limit before each call. Validated responses are cached by snapshot, evaluator and request hash. Uncertain usage retains the reservation. A crash before durable recording can still duplicate a paid call. Model responses and trace content remain untrusted. Redaction cannot reliably recognize every secret or answer embedded in prose. Live compatibility and accuracy remain untested.
+
+Run `make test-review test-judge check review-e2e` for the new gates. The isolated browser test creates its own schema and uses loopback ports 5174 and 8011. It never uses the real reviewer codes. The full verification commands and results are in STATUS.md.
