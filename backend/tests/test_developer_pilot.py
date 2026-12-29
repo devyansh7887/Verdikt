@@ -38,7 +38,7 @@ def test_trial_deadline(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("builtins.input", lambda _: "")
     clock = Mock(side_effect=[10, 609.99, 10, 610])
     monkeypatch.setattr(pilot.time, "monotonic", clock)
-    prompt = Mock(side_effect=["0003", "test", "0003", "test"])
+    prompt = Mock(side_effect=["bad", "0003", "test", "0003", "test"])
     monkeypatch.setattr(pilot, "ask", prompt)
     assert pilot.trial(pilot.CASES[0], "plain")["span"] == "0003"
     assert pilot.trial(pilot.CASES[0], "plain") == {"seconds": 600}
@@ -66,7 +66,7 @@ def test_frozen_run_and_grading(
         "trial",
         Mock(
             side_effect=[
-                {"seconds": 30, "span": "0003", "reason": "test"},
+                {"seconds": 30, "span": "0000000000000003", "reason": "test"},
                 {"seconds": 25, "span": "0004", "reason": "test"},
                 {"seconds": 600},
                 {"seconds": 10, "span": "0001", "reason": "test"},

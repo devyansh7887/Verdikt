@@ -6,7 +6,6 @@ import argparse
 import hashlib
 import json
 import os
-import re
 from collections import defaultdict
 from pathlib import Path
 from secrets import token_hex
@@ -17,7 +16,7 @@ from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import Connection
 
-from .blind import excerpt, safe
+from .blind import excerpt, restricted_span, safe
 from .db import EID, digest, engine, snapshot, sql
 from .ingest import clean
 
@@ -125,16 +124,7 @@ def visible(c: Connection, t: str, r: int) -> Row:
     for s in rows:
         if s["span_id"] in parents or not s.get("parent_id"):
             continue
-        if any(
-            re.match(
-                r"(?i)^(?:checks?|hidden|benchmark|evaluator|judge)(?:[. _-]|$)",
-                s.get(k, ""),
-            )
-            for k in ("name", "tool", "stage")
-        ) or s.get("name") in (
-            "guest",
-            "checks.independent",
-        ):
+        if restricted_span(s):
             continue
         step = {
             k: s[k]

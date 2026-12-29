@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import select
 import sys
 import time
@@ -119,7 +120,15 @@ def trial(case: str, condition: str) -> dict:
     start = time.monotonic()
     print(presentation)
     try:
-        answer = ask("Span suffix (four digits) or unknown?", deadline=start + CAP)
+        while True:
+            answer = ask(
+                "Full span ID, last four digits or unknown?", deadline=start + CAP
+            ).lower()
+            if answer == "unknown" or re.fullmatch(
+                r"[0-9a-f]{4}(?:[0-9a-f]{12})?", answer
+            ):
+                break
+            print("Enter four or sixteen hexadecimal digits, or unknown.")
         reason = ask(
             "One short supporting observation and consequence?", deadline=start + CAP
         )
@@ -161,7 +170,8 @@ def grade(seat: int) -> None:
         row = json.loads((folder / f"{condition}.json").read_text())
         if "span" not in row:
             continue
-        matched = row["span"] == key[case]["candidate_id"][-4:]
+        expected = key[case]["candidate_id"]
+        matched = row["span"] in (expected, expected[-4:])
         if matched:
             print("Required evidence —", CRITERIA[case])
             print("Submitted —", json.dumps(row["reason"]))

@@ -16,7 +16,7 @@ from typing import Any, Literal, Protocol
 import httpx
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from .blind import excerpt
+from .blind import excerpt, restricted_span
 from .blind import safe as _safe
 from .rules import _graph
 
@@ -105,13 +105,7 @@ class Relevance(Response):
 
 
 def _visible(s: Row) -> Row:
-    if any(
-        re.search(
-            r"(?i)^(?:checks?|hidden|benchmark|evaluator|judge)(?:[. _-]|$)",
-            str(s.get(k, "")),
-        )
-        for k in ("stage", "name", "tool")
-    ):
+    if restricted_span(s):
         return {}
     return {
         k: value

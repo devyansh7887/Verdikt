@@ -247,6 +247,13 @@ def test_blinded_paired_positions() -> None:
         "candidateId",
         "taskId",
         "groundTruth",
+        "expected",
+        "reference",
+        "actualAnswer",
+        "gold",
+        "correct",
+        "answer",
+        "passed",
     ],
 )
 def test_blind_fields(key: str, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -276,3 +283,25 @@ def test_policy_excerpt_retains_original_offsets() -> None:
         value = excerpt({"tool": "select", "input": source}, "input")
         assert value and "example" in value and "strategy" not in value
         assert source.startswith(value)
+
+
+@pytest.mark.parametrize(
+    ("field", "name"),
+    [("stage", "hiddenCheck"), ("tool", "checkResult"), ("name", "judgeScore")],
+)
+def test_hidden_span_output(
+    field: str, name: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from app.judge import build_step
+
+    rows, bad = decode(Path("fixtures/wrong-target.json").read_bytes(), JSON, True)
+    assert not bad
+    edit = next(s for s in rows if s.get("tool") == "edit")
+    edit[field] = name
+    edit["output"] = "CANARY"
+    monkeypatch.setattr(rv, "snapshot", lambda *_: rows)
+    with engine.connect() as c:
+        view = rv.visible(c, edit["trace_id"], 1)
+    assert "CANARY" not in json.dumps(view)
+    assert all(s["span_id"] != edit["span_id"] for s in view["steps"])
+    assert build_step(rows, edit["span_id"]).error == "missing_content"
