@@ -107,7 +107,12 @@ export function AssignmentForm({
   const count = a.steps.filter((s) => complete(labels[s.span_id])).length;
   const linkedSteps = a.steps.filter((s) => {
     const l = labels[s.span_id];
-    return l?.status === "fail" && l.relevance === "linked" && !l.recovery;
+    return (
+      l?.status === "fail" &&
+      l.relevance === "linked" &&
+      !l.recovery &&
+      !l.environment
+    );
   });
   const describe = (id: string) => {
     const pos = a.steps.findIndex((s) => s.span_id === id);

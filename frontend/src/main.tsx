@@ -284,7 +284,12 @@ function Explorer({
             <Badge status={r.outcome} />
             <span>
               {label(r.attribution_state || r.job_state)}
-              <small>{label(r.category || "unreviewed")}</small>
+              <small>
+                {[r.category, String(r.review_state || "unreviewed")]
+                  .filter(Boolean)
+                  .map((v) => label(String(v)))
+                  .join(" · ")}
+              </small>
             </span>
             <span>
               {r.span_count} spans<small>{label(r.completeness)}</small>

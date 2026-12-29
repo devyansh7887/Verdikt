@@ -155,3 +155,48 @@ def test_stale_and_split() -> None:
         },
     )
     assert r.status_code == 409 and r.json()["code"] == "stale_revision"
+    after = clients[0].get(ROOT + "/next").json()
+    assert after["closed"] and after["excluded_stale"] == 2 and not after["assignment"]
+    assert clients[1].get(ROOT + "/results").is_success
+    with engine.connect() as c:
+        assert (
+            sql(
+                c,
+                "SELECT count(*) FROM reviews WHERE round=202 AND state='skipped' AND note LIKE 'System exclusion%'",
+            ).scalar_one()
+            == 2
+        )
+
+
+def test_cli_roundtrip(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import sys
+
+    m, _, _ = setup_case(204)
+    m.round = 205
+    monkeypatch.chdir(tmp_path)
+    Path("manifest.json").write_text(m.model_dump_json())
+    monkeypatch.setattr(sys, "argv", ["review", "import", "manifest.json"])
+    rv.main()
+    for index in (1, 2):
+        code = Path(f".local/round-205-review-{index}.txt").read_text().strip()
+        c = TestClient(app, headers=HEAD)
+        assert c.post(ROOT + "/session", json={"token": code}).is_success
+        a = c.get(ROOT + "/next").json()["assignment"]
+        assert c.post(
+            ROOT,
+            json={
+                "action": "skip",
+                "note": "Test only",
+                "trace_id": a["trace_id"],
+                "revision": 1,
+                "round": 205,
+                "rubric_version": "v1",
+            },
+        ).is_success
+    monkeypatch.setattr(sys, "argv", ["review", "export", "205", "export.json"])
+    rv.main()
+    export = json.loads(Path("export.json").read_text())
+    assert digest(export["data"]) == export["sha256"]
+    assert "token" not in str(export)
+    with pytest.raises(FileExistsError):
+        rv.main()

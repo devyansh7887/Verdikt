@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Verdikt \u2022 local evaluation",
-    "version": "1.0"
+    "version": "2.0"
   },
   "paths": {
     "/api/reviews/session": {
@@ -871,6 +871,17 @@
             "type": "string",
             "title": "Job State"
           },
+          "review_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review State"
+          },
           "spans": {
             "items": {
               "additionalProperties": true,
@@ -1163,6 +1174,17 @@
           "job_state": {
             "type": "string",
             "title": "Job State"
+          },
+          "review_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review State"
           }
         },
         "additionalProperties": true,

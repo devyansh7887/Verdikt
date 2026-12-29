@@ -29,8 +29,8 @@ test-rules:
 test:
 	.venv/bin/pytest -qs backend/tests
 check:
-	.venv/bin/ruff check backend sdk_examples tools/smoke.py tools/verify.py
-	.venv/bin/mypy --ignore-missing-imports --explicit-package-bases backend/app backend/tests sdk_examples tools/smoke.py tools/verify.py
+	.venv/bin/ruff check backend sdk_examples tools/smoke.py tools/verify.py tools/review_e2e.py tools/judge_smoke.py tools/offline_judge.py
+	.venv/bin/mypy --ignore-missing-imports --explicit-package-bases backend/app backend/tests sdk_examples tools/smoke.py tools/verify.py tools/review_e2e.py tools/judge_smoke.py tools/offline_judge.py
 	.local/node/bin/npm --prefix frontend run build
 e2e:
 	cd frontend && npm run e2e
@@ -45,3 +45,11 @@ review-training:
 	.venv/bin/python -m app.review training
 review-e2e:
 	.venv/bin/python tools/review_e2e.py
+.PHONY: test-judge judge-smoke
+test-judge:
+	JUDGE_MODE=off VERDIKT_PAID_APPROVAL=false .venv/bin/pytest -q backend/tests/test_{judge,provider}.py
+judge-smoke:
+	@set -a; source .env; set +a; .venv/bin/python tools/judge_smoke.py
+.PHONY: judge-demo
+judge-demo:
+	.venv/bin/python tools/offline_judge.py

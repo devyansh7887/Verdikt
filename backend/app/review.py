@@ -115,7 +115,7 @@ def require(ok: Any, code: str, status: int = 422) -> None:
 
 
 CONTAMINATED = re.compile(
-    r"(?i)hidden[._ -]?(?:check|test)|verdict|outcome|answer[._ -]?key|expected[._ -]?answer|ground[._ -]?truth|reviewer|label|prediction|check_id|attribution_state|candidate_id|benchmark_id|task_id"
+    r"(?i)expected[._ -]?outcome|hidden[._ -]?(?:check|test)|verdict|outcome|answer[._ -]?key|expected[._ -]?answer|ground[._ -]?truth|reviewer|label|prediction|check_id|attribution_state|candidate_id|benchmark_id|task_id"
 )
 
 
@@ -384,6 +384,19 @@ def check(c: Connection, row: Any) -> Row:
 def next_review(request: Request) -> dict:
     with engine.begin() as c:
         person = identity(c, request)
+        # A stale write is a conflict. On reload, exclude changed snapshots
+        # for every remaining reviewer under the existing round lock.
+        excluded = sql(
+            c,
+            """UPDATE reviews v SET state='skipped', submitted_at=now(),
+            candidate_id=NULL, attribution_state=NULL, note='System exclusion: stale revision'
+            FROM runs r WHERE r.trace_id=v.trace_id AND r.revision<>v.revision
+            AND v.round=:rnd AND v.submitted_at IS NULL""",
+            rnd=person.round,
+        ).rowcount
+        if excluded:
+            close_if_ready(c, person.round)
+            person = identity(c, request)
         row = current(c, person.reviewer_id)
         count = sql(
             c,
@@ -425,6 +438,7 @@ def next_review(request: Request) -> dict:
             "rubric_version": person.rubric_version,
             "rubric": person.manifest["rubric"],
             "training": person.manifest["training"],
+            "excluded_stale": excluded,
             "remaining": count[1],
             "total": count[0],
             "closed": bool(person.closed_at),

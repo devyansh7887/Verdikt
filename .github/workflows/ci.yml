@@ -3,7 +3,7 @@ on: workflow_dispatch
 permissions:
   contents: read
 jobs:
-  phase-one:
+  phase-two:
     runs-on: macos-15
     timeout-minutes: 20
     steps:
@@ -17,5 +17,6 @@ jobs:
           cd frontend
           ./node_modules/.bin/playwright install chromium
           USE_CHROMIUM=1 npm run e2e
+      - run: USE_CHROMIUM=1 make review-e2e
       - if: always()
         run: make down

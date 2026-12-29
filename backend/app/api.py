@@ -19,10 +19,10 @@ from sqlalchemy.exc import SQLAlchemyError
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import groundwork, ingest, review
+from . import groundwork, ingest, provider, review
 from .db import EID, engine, merge, snapshot, sql
 
-app = FastAPI(title="Verdikt • local evaluation", version="1.0")
+app = FastAPI(title="Verdikt • local evaluation", version="2.0")
 app.add_middleware(
     TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"]
 )
@@ -119,7 +119,7 @@ def login(request: Request, response: Response) -> dict:
         samesite="strict",
         path="/api",
     )
-    return {"judge": "off"}
+    return {"authenticated": True}
 
 
 @app.get("/healthz")
@@ -131,7 +131,7 @@ def health() -> dict:
 def ready() -> dict:
     with engine.connect() as c:
         sql(c, "SELECT 1 FROM jobs LIMIT 1")
-    return {"database": "ready", "judge": "off", "judge_ready": False}
+        return {"database": "ready", **provider.readiness(c)}
 
 
 def save(rows: list[dict], bad: int) -> dict:
@@ -220,6 +220,7 @@ class Run(BaseModel):
     category: str | None
     candidate_id: str | None
     job_state: str
+    review_state: str | None = None
 
 
 class Page(BaseModel):
@@ -327,7 +328,18 @@ def detail(trace: str, revision: int | None = None, evaluator: str = EID) -> Det
             for key in ("start_ns", "end_ns"):
                 if s.get(key) != None:
                     s[key] = str(s[key])
-        return Detail(**item(row), spans=spans, result=row.result)
+        result = row.result
+        if result and evaluator == EID:
+            supplemental = sql(
+                c,
+                """SELECT result->'judge' FROM run_results JOIN jobs USING(trace_id,revision,evaluator_id)
+                WHERE trace_id=:t AND revision=:r AND result ? 'judge' ORDER BY id DESC LIMIT 1""",
+                t=trace,
+                r=row.meta["revision"],
+            ).scalar()
+            if supplemental:
+                result = {**result, "judge": supplemental}
+        return Detail(**item(row), spans=spans, result=result)
 
 
 class Evaluation(BaseModel):
@@ -336,8 +348,43 @@ class Evaluation(BaseModel):
 
 
 @app.post("/api/runs/{trace}/evaluate", status_code=202, dependencies=auth)
-def evaluate(trace: str, request: Evaluation) -> dict:
-    with engine.connect() as c:
+def evaluate(trace: str, request: Evaluation, http: Request) -> dict:
+    with engine.begin() as c:
+        if request.evaluator_id != EID:
+            # The loopback UI session never grants authority to spend.
+            if not secrets.compare_digest(
+                http.headers.get("authorization", "").encode(), b"Bearer " + secret
+            ):
+                raise HTTPException(403, "admin_required")
+            if provider.readiness(c)["judge_evaluator_id"] != request.evaluator_id:
+                raise HTTPException(409, "judge_not_ready")
+            run = sql(
+                c,
+                "SELECT revision,meta FROM runs r WHERE trace_id=:t AND "
+                + VISIBLE
+                + " FOR UPDATE",
+                t=trace,
+            ).first()
+            if not run:
+                raise HTTPException(404, "snapshot_missing")
+            if run.revision != request.revision:
+                raise HTTPException(409, "stale_revision")
+            dataset = run.meta.get("dataset_version")
+            if (
+                dataset == "historical"
+                or dataset not in provider.Settings.read().datasets
+            ):
+                raise HTTPException(403, "dataset_denied")
+            sql(
+                c,
+                """INSERT INTO jobs(trace_id,revision,evaluator_id,next_attempt)
+               SELECT trace_id,revision,:e,greatest(now(),next_attempt) FROM jobs
+               WHERE trace_id=:t AND revision=:r AND evaluator_id=:base ON CONFLICT DO NOTHING""",
+                e=request.evaluator_id,
+                t=trace,
+                r=request.revision,
+                base=EID,
+            )
         row = sql(
             c,
             "SELECT id,revision FROM jobs JOIN runs r USING(trace_id,revision) WHERE trace_id=:t AND evaluator_id=:e AND "

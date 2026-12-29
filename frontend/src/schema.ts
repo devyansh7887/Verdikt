@@ -314,6 +314,8 @@ export interface components {
             candidate_id: string | null;
             /** Job State */
             job_state: string;
+            /** Review State */
+            review_state?: string | null;
             /** Spans */
             spans: {
                 [key: string]: unknown;
@@ -412,6 +414,8 @@ export interface components {
             candidate_id: string | null;
             /** Job State */
             job_state: string;
+            /** Review State */
+            review_state?: string | null;
         } & {
             [key: string]: unknown;
         };

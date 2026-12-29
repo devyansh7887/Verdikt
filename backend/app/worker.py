@@ -7,14 +7,14 @@ import secrets
 import signal
 from dataclasses import asdict, dataclass
 from threading import Event, Thread
-from time import perf_counter
+from time import monotonic, perf_counter
 from typing import Any
 
 from psycopg.types.json import Jsonb
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
-from app import db
+from app import db, provider
 from app.db import sql
 from app.rules import evaluate
 
@@ -33,7 +33,7 @@ class Lease:
     lease_token: str
 
 
-def claim() -> Lease | None:
+def claim(judge_id: str | None = None) -> Lease | None:
     """Claim one due or abandoned job, including crashes on the final attempt."""
     with db.engine.begin() as c:
         row = (
@@ -42,7 +42,7 @@ def claim() -> Lease | None:
                 """
             WITH due AS (
               SELECT id FROM jobs
-              WHERE evaluator_id=:evaluator
+              WHERE (evaluator_id=:evaluator OR evaluator_id=:judge)
                 AND ((state='pending' AND next_attempt<=now())
                   OR (state='running' AND lease_until<=now()))
               ORDER BY next_attempt,id
@@ -58,6 +58,7 @@ def claim() -> Lease | None:
             RETURNING j.id,trace_id,revision,evaluator_id,attempts,lease_token
             """,
                 evaluator=db.EID,
+                judge=judge_id,
                 limit=MAX_ATTEMPTS,
                 token=secrets.token_hex(16),
             )
@@ -80,7 +81,8 @@ def renew(lease: Lease) -> bool:
         return (
             sql(
                 c,
-                "UPDATE jobs SET lease_until=clock_timestamp()+interval '60 seconds' " + _OWNED,
+                "UPDATE jobs SET lease_until=clock_timestamp()+interval '60 seconds' "
+                + _OWNED,
                 **asdict(lease),
             ).rowcount
             == 1
@@ -146,19 +148,24 @@ def publish(lease: Lease, result: dict[str, Any], latency_ms: float) -> bool:
             result=Jsonb(result),
             latency=latency_ms,
         )
-        if result["verdicts"]:
+        findings = [dict(v, source="rules") for v in result["verdicts"]]
+        findings.extend(
+            dict(v, source="gemini")
+            for v in result.get("judge", {}).get("findings", [])
+        )
+        if findings:
             c.execute(
                 text("""
                 INSERT INTO verdicts
                   (trace_id,revision,evaluator_id,span_id,source,status,category,evidence,reason)
-                VALUES (:trace_id,:revision,:evaluator_id,:span_id,'rules',:status,:category,:evidence,:reason)
+                VALUES (:trace_id,:revision,:evaluator_id,:span_id,:source,:status,:category,:evidence,:reason)
                 """),
-                [{**args, **v, "evidence": Jsonb(v["evidence"])} for v in result["verdicts"]],
+                [{**args, **v, "evidence": Jsonb(v["evidence"])} for v in findings],
             )
         return True
 
 
-def process(lease: Lease) -> bool:
+def process(lease: Lease, runtime: provider.Runtime | None = None) -> bool:
     stop = Event()
     thread = Thread(target=_heartbeat, args=(lease, stop), daemon=True)
     thread.start()
@@ -167,9 +174,17 @@ def process(lease: Lease) -> bool:
             spans = db.snapshot(c, lease.trace_id, lease.revision)
         start = perf_counter()
         result = evaluate(spans)
+        if lease.evaluator_id != db.EID:
+            if runtime is None or runtime.eid != lease.evaluator_id:
+                raise ValueError("Unexpected evaluator")
+            runtime.annotate(lease, spans, result)
         return publish(lease, result, (perf_counter() - start) * 1000)
     except Exception:  # noqa: BLE001 - isolate each job and suppress private exception text.
-        LOG.warning('{"event":"evaluation_failed","job":%d,"attempt":%d}', lease.id, lease.attempts)
+        LOG.warning(
+            '{"event":"evaluation_failed","job":%d,"attempt":%d}',
+            lease.id,
+            lease.attempts,
+        )
         fail(lease)
         return False
     finally:
@@ -181,11 +196,15 @@ def main() -> None:
     shutdown = Event()
     for signum in (signal.SIGINT, signal.SIGTERM):
         signal.signal(signum, lambda *_: shutdown.set())
+    runtime = provider.Runtime(provider.Settings.read())
+    runtime.start()
     while not shutdown.is_set():
         try:
-            lease = claim()
+            if monotonic() - runtime.last_seen >= 30:
+                runtime.announce()
+            lease = claim(runtime.eid)
             if lease:
-                process(lease)
+                process(lease, runtime)
             else:
                 shutdown.wait(0.5)
         except SQLAlchemyError:

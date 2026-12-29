@@ -112,6 +112,12 @@ export default function Review() {
         ) : (
           <>
             <div className="hero">
+              {queue.excluded_stale > 0 && (
+                <p role="status">
+                  Changed snapshots were excluded from this round. No labels
+                  were transferred.
+                </p>
+              )}
               <div className="eyebrow">
                 {queue.training ? "Synthetic · Practice" : "Independent review"}{" "}
                 <span>/</span> Round {queue.round} <span>/</span> Rubric{" "}

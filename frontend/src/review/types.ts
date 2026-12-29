@@ -49,6 +49,7 @@ export interface Assignment {
   candidate_id?: string | null;
 }
 export interface Queue {
+  excluded_stale: number;
   round: number;
   rubric_version: string;
   rubric: string[];
