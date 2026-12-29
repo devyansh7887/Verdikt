@@ -1,0 +1,199 @@
+.reports {
+  padding-bottom: 65px;
+  font-variant-numeric: tabular-nums;
+}
+.reports .report-settings,
+.exports,
+.reports .rate-row {
+  display: flex;
+  align-items: end;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.report-settings {
+  padding: 18px 21px;
+}
+.report-settings label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 110px;
+  font-size: 12px;
+  color: var(--soft);
+  font-weight: 550;
+}
+.report-settings select,
+.reports .pair-grid select {
+  max-width: none;
+  width: 100%;
+  min-width: 0;
+  color: #192131;
+}
+.reports .result-meta {
+  margin-top: 26px;
+}
+.reports .result-meta p {
+  margin: 6px 0;
+}
+.reports .result-meta small {
+  color: var(--soft);
+}
+.result-meta p small {
+  margin-left: 6px;
+}
+.reports .exports {
+  align-items: center;
+  gap: 10px;
+}
+.reports .toggle {
+  max-width: 420px;
+}
+.reports .rate-row {
+  align-items: start;
+}
+.reports .rate-row > div {
+  flex: 1 1 130px;
+}
+.reports .rate-row h3 {
+  margin: 0 0 8px;
+}
+.reports .rate-row b {
+  font-size: 22px;
+  letter-spacing: -0.04em;
+  font-weight: 620;
+}
+.reports .rate-row small,
+.reports td small,
+.reports .two a small {
+  display: block;
+  margin-top: 4px;
+}
+.reports .pair-grid {
+  display: grid;
+  grid-template-columns: minmax(250px, 30%) minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+}
+.reports .pair-list {
+  display: grid;
+  max-height: 590px;
+  overflow: auto;
+  border-radius: 0 0 12px 12px;
+}
+.reports .pair-list button {
+  display: grid;
+  gap: 5px;
+  text-align: left;
+  padding: 14px 20px;
+  border-top: 1px solid var(--edge);
+  font-size: 13px;
+  color: inherit;
+}
+.reports .pair-list button:hover,
+.reports .two a:hover {
+  background: #f5f7fa;
+}
+.reports .pair-list button[aria-pressed="true"],
+.reports td button[aria-pressed="true"] {
+  background: var(--pale);
+  color: var(--blue);
+  box-shadow: inset 3px 0 var(--blue);
+}
+.reports .pair-list button:focus-visible {
+  outline-offset: -4px;
+}
+.reports .two,
+.reports .split-score {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.reports .two > div {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+}
+.reports .two h3 {
+  width: 100%;
+}
+.reports .stage-block {
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid var(--edge);
+}
+.reports .two a {
+  max-width: 100%;
+  font-size: 13px;
+}
+.reports .stage-block a {
+  margin-top: 6px;
+  display: block;
+  width: 100%;
+  border: 1px solid var(--edge);
+  padding: 10px 12px;
+  border-radius: 8px;
+}
+.reports .data-scroll {
+  overflow: auto;
+  margin-top: 16px;
+}
+.reports table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: left;
+  overflow-wrap: normal;
+}
+.reports :is(th, td) {
+  padding: 12px 14px 12px 6px;
+  border-bottom: 1px solid var(--edge);
+  vertical-align: top;
+}
+.reports th {
+  font-weight: 570;
+}
+.reports thead th {
+  color: var(--soft);
+  font-size: 12px;
+}
+.reports .stratum {
+  margin-top: 18px;
+  border-top: 1px solid var(--edge);
+  padding-top: 15px;
+}
+@media (max-width: 780px) {
+  .reports .hero {
+    padding-bottom: 18px;
+  }
+  .reports .pair-grid,
+  .reports .split-score {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .reports .pair-list {
+    max-height: 190px;
+  }
+  .reports .rate-row b {
+    font-size: 19px;
+  }
+  .reports .two {
+    gap: 8px;
+  }
+  .report-settings {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 14px;
+    gap: 9px !important;
+  }
+  .reports .report-settings .primary {
+    justify-content: center;
+  }
+  .reports .toggle button {
+    font-size: 12px;
+  }
+  .reports .stage-block a {
+    padding: 8px;
+  }
+}

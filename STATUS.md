@@ -60,3 +60,8 @@ Baseline 6aed98d. Developer goal is a reproducible release decision on paired in
 Two isolated deterministic workflows search CPython symbols and the HTML5 entity catalogue. Equal three-step budgets. Real OTLP exports created 24 pilot and 120 study runs. Signed checks bind revision and span hashes to a local HMAC key. Archive results retain historical status.
 - make test-collect → 4 passed. python -m sdk_examples.collect repeated → zero new exports. 144 completed jobs and 144 valid checks. All exit 0.
 - Pilot 12 paired families, study 60 grouped 30/10/20. No shared families across cohorts. Shared instruction templates limit generalization. No human or language model quality inference.
+
+## M6 • scorecards and comparisons
+M5 5e87c50. Synchronous local report snapshots use a frozen cohort hash, evaluator, label digest and metric revision. Source deletion invalidates dependent reports. The initial development report counted worker attempts as provider calls. Corrected in v2, then v3 bound judge identity and accounting to the configuration. Use current generated reports only.
+- make evaluate-offline test-metrics test-gate exited 0. 10 metrics/report tests, 13 gate tests, pilot CLI exit 0. WITH_REPORTS=1 Playwright report tests passed at 1440px and 390px. make check passed. Initially missing reviewer labels and disabled judge remain explicitly unavailable.
+- Pilot 8/12 to 12/12, study 29/60 to 60/60, 31 fixes, no regressions. Matched family bootstrap 95% interval +40 to +65 percentage points. This measures two scripted lookup policies on selected CPython tasks. No general AI quality claims. Drift minimum not met.

@@ -19,7 +19,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import groundwork, ingest, provider, review
+from . import groundwork, ingest, provider, reports, review
 from .db import EID, engine, merge, snapshot, sql
 
 app = FastAPI(title="Verdikt • local evaluation", version="2.0")
@@ -101,6 +101,7 @@ def private(req: Request) -> None:
 
 
 auth = [Depends(private)]
+app.include_router(reports.router, dependencies=auth)
 
 
 @app.post("/api/session")
@@ -162,7 +163,7 @@ async def traces(request: Request) -> Response:
     ):
         raise HTTPException(401, "invalid_ingest_token")
     report = await intake(
-        request, request.headers.get("x-verdikt-capture") in ("synthetic","local")
+        request, request.headers.get("x-verdikt-capture") in ("synthetic", "local")
     )
     reply = ExportTraceServiceResponse()
     if report["rejected"]:

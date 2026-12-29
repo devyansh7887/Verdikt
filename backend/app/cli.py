@@ -1,0 +1,43 @@
+"""Local release CLI. No judge calls or network publication."""
+
+import argparse
+import json
+import sys
+
+from . import metrics
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="verdikt")
+    parser.add_argument("action", choices=("compare", "report"))
+    parser.add_argument("--base", default="v1")
+    parser.add_argument("--candidate", default="v2")
+    parser.add_argument("--manifest", required=True)
+    parser.add_argument("--format", choices=("json", "markdown"), default="json")
+    args = parser.parse_args(argv)
+    try:
+        from .reports import load_manifest
+
+        rows = load_manifest(args.manifest)
+        comparison = metrics.compare(rows, args.base, args.candidate)
+        payload = {"comparison": comparison}
+        if args.action == "report":
+            payload.update(score=metrics.score(rows), drift=metrics.drift(rows))
+        if args.format == "markdown":
+            print(metrics.markdown(payload), end="")
+        else:
+            print(
+                json.dumps(
+                    comparison if args.action == "compare" else payload,
+                    sort_keys=True,
+                    allow_nan=False,
+                )
+            )
+        return int(comparison["exit_code"]) if args.action == "compare" else 0
+    except Exception:  # noqa: BLE001 - never log private database or manifest content
+        print(json.dumps({"exit_code": 2, "errors": ["manifest_or_storage_error"]}))
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

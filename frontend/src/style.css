@@ -813,3 +813,40 @@ dialog .primary {
     gap: 0;
   }
 }
+/* Keep every destination available on compact screens. */
+@media (max-width: 910px) {
+  header .local {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  header .row {
+    gap: 10px;
+  }
+  header .review-link svg,
+  header nav a svg {
+    display: none;
+  }
+}
+@media (max-width: 530px) {
+  header .brand {
+    font-size: 0;
+    gap: 0;
+  }
+  header .row {
+    gap: 8px;
+  }
+  header .review-link,
+  header nav a {
+    font-size: 12px;
+  }
+  header nav {
+    padding-left: 8px;
+  }
+}
+@media (max-width: 380px) {
+  header .primary {
+    font-size: 0;
+    gap: 0;
+  }
+}

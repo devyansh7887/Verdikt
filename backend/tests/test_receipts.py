@@ -1,5 +1,6 @@
 import secrets
 from pathlib import Path
+
 import pytest
 from app import db, ingest, receipts
 

@@ -160,6 +160,159 @@
         }
       }
     },
+    "/api/manifests": {
+      "get": {
+        "tags": [
+          "Evaluation"
+        ],
+        "summary": "Manifests",
+        "operationId": "manifests_api_manifests_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Manifests Api Manifests Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/compare": {
+      "post": {
+        "tags": [
+          "Evaluation"
+        ],
+        "summary": "Generate",
+        "operationId": "generate_api_compare_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Request"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Generate Api Compare Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reports": {
+      "post": {
+        "tags": [
+          "Evaluation"
+        ],
+        "summary": "Generate",
+        "operationId": "generate_api_reports_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Request"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Generate Api Reports Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reports/{identifier}": {
+      "get": {
+        "tags": [
+          "Evaluation"
+        ],
+        "summary": "Get Report",
+        "operationId": "get_report_api_reports__identifier__get",
+        "parameters": [
+          {
+            "name": "identifier",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Identifier"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Get Report Api Reports  Identifier  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/session": {
       "post": {
         "summary": "Login",
@@ -1060,6 +1213,56 @@
           "next_cursor"
         ],
         "title": "Page"
+      },
+      "Request": {
+        "properties": {
+          "manifest": {
+            "type": "string",
+            "title": "Manifest"
+          },
+          "base": {
+            "type": "string",
+            "title": "Base",
+            "default": "v1"
+          },
+          "candidate": {
+            "type": "string",
+            "title": "Candidate",
+            "default": "v2"
+          },
+          "evaluator": {
+            "type": "string",
+            "title": "Evaluator",
+            "default": "117e2aba01f977a6d48b0ba0840faf7d57e74395c804ffc24b3d8297f2bd881b"
+          },
+          "rubric": {
+            "type": "string",
+            "title": "Rubric",
+            "default": "v1"
+          },
+          "cohort": {
+            "type": "string",
+            "title": "Cohort",
+            "default": "all"
+          },
+          "check_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Check Version"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "manifest"
+        ],
+        "title": "Request"
       },
       "Run": {
         "properties": {

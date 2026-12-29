@@ -59,3 +59,11 @@ collect-local:
 	.venv/bin/python -m sdk_examples.collect
 test-collect:
 	.venv/bin/pytest -q backend/tests/test_receipts.py backend/tests/test_collect.py
+.PHONY: evaluate-offline test-metrics test-gate
+evaluate-offline:
+	.venv/bin/python tools/evaluate.py
+test-metrics:
+	.venv/bin/pytest -q backend/tests/test_metrics.py backend/tests/test_reports.py
+test-gate:
+	.venv/bin/pytest -q backend/tests/test_gate.py
+	bin/verdikt compare --base v1 --candidate v2 --manifest .local/pilot.json --format json > .local/gate.json

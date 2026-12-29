@@ -8,6 +8,7 @@ import {
   Copy,
   FileUp,
   Layers3,
+  ChartNoAxesColumn,
   ClipboardCheck,
   RefreshCw,
   Search,
@@ -320,7 +321,7 @@ export default function App() {
   const refresh = () => reload((v) => v + 1);
   useEffect(() => {
     const navigate = () => {
-      if (location.hash.startsWith("#review")) return;
+      if (/^#(review|reports)/.test(location.hash)) return;
       route(location.hash);
       copy(false);
       if (location.hash === "#runs") refresh();
@@ -421,6 +422,10 @@ export default function App() {
             )}
           </nav>
           <JudgeStatus />
+          <a className="review-link" href="#reports">
+            <ChartNoAxesColumn />
+            Reports
+          </a>
           <a className="review-link" href="#review" aria-label="Blind review">
             <ClipboardCheck />
             Review
