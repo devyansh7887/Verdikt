@@ -1,0 +1,10 @@
+*
+!backend
+!backend/**
+!requirements.txt
+!inventory.json
+!alembic.ini
+!tools
+tools/*
+!tools/check_groundwork.py
+**/__pycache__

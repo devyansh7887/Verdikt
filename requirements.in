@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+pydantic
+sqlalchemy
+psycopg[binary]
+alembic
+opentelemetry-exporter-otlp-proto-http
+opentelemetry-sdk
+pytest
+httpx
+ruff
+mypy
+types-protobuf

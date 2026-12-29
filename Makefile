@@ -1,0 +1,38 @@
+SHELL := /bin/bash
+export PATH := $(CURDIR)/.venv/bin:$(CURDIR)/.local/node/bin:$(PATH)
+export PYTHONPATH := $(CURDIR)/backend:$(CURDIR)
+ifneq (,$(wildcard .env))
+include .env
+export DATABASE_URL REVIEW_TOKEN INGEST_TOKEN
+endif
+.PHONY: setup up migrate smoke archive test-ingest test-worker test-rules test check e2e down
+setup:
+	bash tools/bootstrap.sh
+up: setup
+	$(MAKE) migrate
+	bash tools/services.sh
+	@for i in {1..40}; do curl -fs 127.0.0.1:8010/readyz && curl -fs 127.0.0.1:5173 >/dev/null && exit 0; sleep .5; done; exit 1
+migrate:
+	.venv/bin/alembic upgrade head
+	.venv/bin/alembic current
+smoke:
+	.venv/bin/python tools/smoke.py
+archive:
+	python3 -IB tools/check_groundwork.py
+	.venv/bin/python tools/smoke.py archive
+test-ingest:
+	.venv/bin/pytest -q backend/tests/test_{api,ingest,groundwork}.py
+test-worker:
+	.venv/bin/pytest -q backend/tests/test_worker.py
+test-rules:
+	.venv/bin/pytest -qs backend/tests/test_rules.py
+test:
+	.venv/bin/pytest -qs backend/tests
+check:
+	.venv/bin/ruff check backend sdk_examples tools/smoke.py
+	.venv/bin/mypy --ignore-missing-imports --explicit-package-bases backend/app backend/tests sdk_examples tools/smoke.py
+	.local/node/bin/npm --prefix frontend run build
+e2e:
+	cd frontend && npm run e2e
+down:
+	bash tools/stop.sh

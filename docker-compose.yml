@@ -1,0 +1,43 @@
+x-core: &core
+  image: verdikt-core:local
+  build: .
+  environment:
+    DATABASE_URL: postgresql+psycopg://verdikt:${POSTGRES_PASSWORD:?required}@db:5432/verdikt
+    REVIEW_TOKEN: ${REVIEW_TOKEN:?required}
+    INGEST_TOKEN: ${INGEST_TOKEN:?required}
+    JUDGE_MODE: "off"
+services:
+  db:
+    image: postgres:17.12@sha256:00bac32e99d4924150fa2a55aa5ae7ef0cea493b04f9484af55219ca20152a57
+    environment:
+      POSTGRES_USER: verdikt
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
+    volumes: [pg:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD","pg_isready","-U","verdikt"]
+      interval: 2s
+      retries: 20
+  api:
+    <<: *core
+    depends_on:
+      db: {condition: service_healthy}
+    command: sh -c 'alembic upgrade head && uvicorn app.api:app --host 0.0.0.0 --port 8010 --no-access-log'
+    ports: ["127.0.0.1:8010:8010"]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8010/readyz')"]
+      interval: 3s
+      retries: 20
+  worker:
+    <<: *core
+    depends_on:
+      api: {condition: service_healthy}
+  web:
+    build: frontend
+    environment:
+      VERDIKT_API: http://api:8010
+      REVIEW_TOKEN: ${REVIEW_TOKEN:?required}
+    ports: ["127.0.0.1:5173:5173"]
+    depends_on:
+      api: {condition: service_healthy}
+volumes:
+  pg:
