@@ -5,13 +5,14 @@ export default defineConfig({
     host: "127.0.0.1",
     proxy: {
       "^/api/session$": {
+        changeOrigin: false,
         target,
         headers: {
           Authorization: "Bearer " + (process.env.REVIEW_TOKEN || ""),
         },
       },
-      "/api": target,
-      "/readyz": target,
+      "/api": { target, changeOrigin: false },
+      "/readyz": { target, changeOrigin: false },
     },
   },
 });
