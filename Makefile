@@ -29,8 +29,8 @@ test-rules:
 test:
 	.venv/bin/pytest -qs backend/tests
 check:
-	.venv/bin/ruff check backend sdk_examples tools/smoke.py tools/verify.py tools/review_e2e.py tools/judge_smoke.py tools/offline_judge.py tools/evaluate.py tools/benchmark.py tools/demo_data.py tools/serve_demo.py tools/restore_check.py tools/operations.py tools/prepare_review.py tools/gate_summary.py
-	.venv/bin/mypy --ignore-missing-imports --explicit-package-bases backend/app backend/tests sdk_examples tools/smoke.py tools/verify.py tools/review_e2e.py tools/judge_smoke.py tools/offline_judge.py tools/evaluate.py tools/benchmark.py tools/demo_data.py tools/serve_demo.py tools/restore_check.py tools/operations.py tools/prepare_review.py tools/gate_summary.py
+	.venv/bin/ruff check backend sdk_examples tools/smoke.py tools/verify.py tools/review_e2e.py tools/judge_smoke.py tools/offline_judge.py tools/evaluate.py tools/benchmark.py tools/demo_data.py tools/serve_demo.py tools/restore_check.py tools/operations.py tools/prepare_review.py tools/gate_summary.py tools/developer_pilot.py tools/validate_review.py
+	.venv/bin/mypy --ignore-missing-imports --explicit-package-bases backend/app backend/tests sdk_examples tools/smoke.py tools/verify.py tools/review_e2e.py tools/judge_smoke.py tools/offline_judge.py tools/evaluate.py tools/benchmark.py tools/demo_data.py tools/serve_demo.py tools/restore_check.py tools/operations.py tools/prepare_review.py tools/gate_summary.py tools/developer_pilot.py tools/validate_review.py
 	.local/node/bin/npm --prefix frontend run build
 e2e:
 	cd frontend && npm run e2e
@@ -88,3 +88,7 @@ operations:
 ROUND ?= 2
 prepare-review:
 	.venv/bin/python tools/prepare_review.py --round $(ROUND)
+
+.PHONY: validate-review
+validate-review:
+	.venv/bin/python tools/validate_review.py

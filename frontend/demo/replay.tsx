@@ -9,7 +9,15 @@ import raw from "../demo-data.json?raw";
 import mark from "../public/mark.svg?url";
 import { BookOpen, LockKeyhole } from "lucide-react";
 
-const runs: Detail[] = JSON.parse(raw);
+const fixtures: Detail[] = JSON.parse(raw);
+// A supervised timing trial omits the walkthrough and descriptive case names.
+const trial = new URLSearchParams(location.search).get("trial");
+const runs =
+  trial === null
+    ? fixtures
+    : fixtures
+        .filter((r) => r.trace_id === trial)
+        .map((r) => ({ ...r, task_id: "Investigation" }));
 const guides = [
   "Follow the read timeout through its successful retry. Compare the task’s allowed file with the edit argument, then follow the dependency to submit.",
   "Inspect the edit. Its arguments were never recorded. The failed check establishes the outcome, but the missing action prevents a diagnosis.",
@@ -50,28 +58,30 @@ function Replay() {
         </div>
       </header>
       <main className="frame replay">
-        <section className="guide" aria-label="Case guide">
-          <div className="row">
-            <label htmlFor="case">
-              <BookOpen />
-              Evidence walkthrough · {index + 1} / 6
-            </label>
-            <select
-              id="case"
-              value={index}
-              onChange={(e) =>
-                (location.hash = runLink(runs[Number(e.target.value)]))
-              }
-            >
-              {runs.map((r, i) => (
-                <option key={i} value={i}>
-                  {title(r)}
-                </option>
-              ))}
-            </select>
-          </div>
-          <p aria-live="polite">{guides[index]}</p>
-        </section>
+        {trial === null && (
+          <section className="guide" aria-label="Case guide">
+            <div className="row">
+              <label htmlFor="case">
+                <BookOpen />
+                Evidence walkthrough · {index + 1} / 6
+              </label>
+              <select
+                id="case"
+                value={index}
+                onChange={(e) =>
+                  (location.hash = runLink(runs[Number(e.target.value)]))
+                }
+              >
+                {runs.map((r, i) => (
+                  <option key={i} value={i}>
+                    {title(r)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <p aria-live="polite">{guides[index]}</p>
+          </section>
+        )}
         <Workspace key={run.trace_id} run={run} runs={runs} selected={step} />
         <footer>
           Verdikt fixtures · Synthetic, redacted examples · Authored scenarios
@@ -81,4 +91,6 @@ function Replay() {
     </>
   );
 }
-createRoot(document.getElementById("root")!).render(<Replay />);
+createRoot(document.getElementById("root")!).render(
+  runs.length ? <Replay /> : <p>Unknown trial.</p>,
+);

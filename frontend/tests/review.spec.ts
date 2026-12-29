@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { audit } from "./accessibility";
 const url = "http://127.0.0.1:5174/#review";
 test.skip(
   process.env.REVIEW_E2E !== "1" ||
@@ -19,6 +20,7 @@ test("blind assignments remain separate through closure", async ({
     await p.getByLabel("Reviewer code").fill(code);
     await p.getByText("Open assignment").click();
     await expect(p.locator(".decisions button")).toHaveCount(4);
+    await audit(p);
   }
   await enter(page, process.env.REVIEW_CODE_ONE!);
   const click = (name: string) =>
@@ -41,6 +43,7 @@ test("blind assignments remain separate through closure", async ({
     .locator("select:has(option[value=unresolved])")
     .selectOption("unresolved");
   await page.getByLabel("Run rationale").fill("Synthetic workflow test only");
+  await audit(page);
   await click("Submit review");
   await expect(page.getByText("Results are sealed")).toBeVisible();
   const second = await browser.newPage({

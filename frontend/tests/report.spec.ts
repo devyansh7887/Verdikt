@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { audit } from "./accessibility";
 test.skip(process.env.WITH_REPORTS !== "1", "Requires collected local cohorts");
 for (const width of [1440, 390]) {
   test("frozen report and paired evidence at " + width, async ({ page }) => {
@@ -10,7 +11,7 @@ for (const width of [1440, 390]) {
     ).toBeVisible();
     await expect(page.locator(".pair-list button")).toHaveCount(12);
     await expect(page.locator(".stage-block").first()).toBeVisible();
-    await page.evaluate(() => document.fonts.ready);
+    await audit(page);
     await page.screenshot({
       path: "../.local/report-" + width + ".png",
       fullPage: true,
@@ -38,10 +39,12 @@ for (const width of [1440, 390]) {
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(width);
+    await audit(page);
     await page.getByRole("button", { name: "Drift" }).click();
     await expect(
       page.getByText("Not enough history for drift analysis"),
     ).toBeVisible();
+    await audit(page);
     await page.reload();
     await expect(page.locator(".pair-list button")).toHaveCount(60);
     await page.locator(".pair-list button").nth(1).click();

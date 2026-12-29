@@ -118,17 +118,9 @@ function Aligned({
                       <a
                         key={s.span_id}
                         href={link(p, side, s)}
-                        aria-label={
-                          label(side) +
-                          " " +
-                          s.name +
-                          " · " +
-                          stage +
-                          " · " +
-                          s.status
-                        }
+                        aria-description={`${label(side)} · ${stage}`}
                       >
-                        <span>{s.name}</span>
+                        <span>{s.name}</span>{" "}
                         <small className={s.status === "error" ? "red" : ""}>
                           {label(s.status)} · {duration(s.duration_ms)}
                         </small>
