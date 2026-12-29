@@ -5,6 +5,8 @@ x-core: &core
     DATABASE_URL: postgresql+psycopg://verdikt:${POSTGRES_PASSWORD:?required}@db:5432/verdikt
     REVIEW_TOKEN: ${REVIEW_TOKEN:?required}
     INGEST_TOKEN: ${INGEST_TOKEN:?required}
+    RECEIPT_KEY: ${RECEIPT_KEY:?required}
+    VERDIKT_PAID_APPROVAL: "false"
     JUDGE_MODE: "off"
 services:
   db:
