@@ -12,6 +12,9 @@ jobs:
           persist-credentials: false
       - run: make up
       - run: make smoke collect-local evaluate-offline test check test-gate benchmark operations prepare-review
+      - name: Show aggregate pilot counts
+        if: always() && hashFiles('.local/gate-summary.md') != ''
+        run: cat .local/gate-summary.md >> "$GITHUB_STEP_SUMMARY"
       - run: |
           export PATH="$PWD/.local/node/bin:$PATH"
           cd frontend

@@ -29,8 +29,8 @@ test-rules:
 test:
 	.venv/bin/pytest -qs backend/tests
 check:
-	.venv/bin/ruff check backend sdk_examples tools/smoke.py tools/verify.py tools/review_e2e.py tools/judge_smoke.py tools/offline_judge.py tools/evaluate.py tools/benchmark.py tools/demo_data.py tools/serve_demo.py tools/restore_check.py tools/operations.py tools/prepare_review.py
-	.venv/bin/mypy --ignore-missing-imports --explicit-package-bases backend/app backend/tests sdk_examples tools/smoke.py tools/verify.py tools/review_e2e.py tools/judge_smoke.py tools/offline_judge.py tools/evaluate.py tools/benchmark.py tools/demo_data.py tools/serve_demo.py tools/restore_check.py tools/operations.py tools/prepare_review.py
+	.venv/bin/ruff check backend sdk_examples tools/smoke.py tools/verify.py tools/review_e2e.py tools/judge_smoke.py tools/offline_judge.py tools/evaluate.py tools/benchmark.py tools/demo_data.py tools/serve_demo.py tools/restore_check.py tools/operations.py tools/prepare_review.py tools/gate_summary.py
+	.venv/bin/mypy --ignore-missing-imports --explicit-package-bases backend/app backend/tests sdk_examples tools/smoke.py tools/verify.py tools/review_e2e.py tools/judge_smoke.py tools/offline_judge.py tools/evaluate.py tools/benchmark.py tools/demo_data.py tools/serve_demo.py tools/restore_check.py tools/operations.py tools/prepare_review.py tools/gate_summary.py
 	.local/node/bin/npm --prefix frontend run build
 e2e:
 	cd frontend && npm run e2e
@@ -66,7 +66,7 @@ test-metrics:
 	.venv/bin/pytest -q backend/tests/test_metrics.py backend/tests/test_reports.py
 test-gate:
 	.venv/bin/pytest -q backend/tests/test_gate.py
-	bin/verdikt compare --base v1 --candidate v2 --require-all --manifest .local/pilot.json --format json > .local/gate.json
+	bin/verdikt compare --base v1 --candidate v2 --require-all --manifest .local/pilot.json --format json > .local/gate.json; result=$$?; .venv/bin/python tools/gate_summary.py > .local/gate-summary.md || exit 2; exit $$result
 .PHONY: demo benchmark restore-check demo-test
 demo:
 	.venv/bin/python tools/demo_data.py
