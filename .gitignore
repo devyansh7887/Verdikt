@@ -1,0 +1,11 @@
+.local/
+.venv/
+.env
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.*_cache/
+.DS_Store
+test-results/
+playwright-report/
