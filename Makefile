@@ -29,8 +29,8 @@ test-rules:
 test:
 	.venv/bin/pytest -qs backend/tests
 check:
-	.venv/bin/ruff check backend sdk_examples tools/smoke.py tools/verify.py tools/review_e2e.py tools/judge_smoke.py tools/offline_judge.py
-	.venv/bin/mypy --ignore-missing-imports --explicit-package-bases backend/app backend/tests sdk_examples tools/smoke.py tools/verify.py tools/review_e2e.py tools/judge_smoke.py tools/offline_judge.py
+	.venv/bin/ruff check backend sdk_examples tools/smoke.py tools/verify.py tools/review_e2e.py tools/judge_smoke.py tools/offline_judge.py tools/evaluate.py tools/benchmark.py tools/demo_data.py tools/serve_demo.py tools/restore_check.py tools/operations.py tools/prepare_review.py
+	.venv/bin/mypy --ignore-missing-imports --explicit-package-bases backend/app backend/tests sdk_examples tools/smoke.py tools/verify.py tools/review_e2e.py tools/judge_smoke.py tools/offline_judge.py tools/evaluate.py tools/benchmark.py tools/demo_data.py tools/serve_demo.py tools/restore_check.py tools/operations.py tools/prepare_review.py
 	.local/node/bin/npm --prefix frontend run build
 e2e:
 	cd frontend && npm run e2e
@@ -66,4 +66,25 @@ test-metrics:
 	.venv/bin/pytest -q backend/tests/test_metrics.py backend/tests/test_reports.py
 test-gate:
 	.venv/bin/pytest -q backend/tests/test_gate.py
-	bin/verdikt compare --base v1 --candidate v2 --manifest .local/pilot.json --format json > .local/gate.json
+	bin/verdikt compare --base v1 --candidate v2 --require-all --manifest .local/pilot.json --format json > .local/gate.json
+.PHONY: demo benchmark restore-check demo-test
+demo:
+	.venv/bin/python tools/demo_data.py
+	cd frontend && ./node_modules/.bin/vite build demo --outDir ../../.local/demo --base ./ --emptyOutDir
+	.venv/bin/python -c "import shutil; shutil.make_archive('.local/verdikt-replay', 'zip', '.local/demo')"
+	.venv/bin/python tools/serve_demo.py
+demo-test: demo
+	cd frontend && WITH_DEMO=1 ./node_modules/.bin/playwright test demo.spec.ts
+benchmark:
+	.venv/bin/python tools/benchmark.py
+restore-check:
+	.venv/bin/python tools/restore_check.py
+
+.PHONY: operations
+operations:
+	.venv/bin/python tools/operations.py
+
+.PHONY: prepare-review
+ROUND ?= 2
+prepare-review:
+	.venv/bin/python tools/prepare_review.py --round $(ROUND)

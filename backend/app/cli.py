@@ -14,11 +14,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--candidate", default="v2")
     parser.add_argument("--manifest", required=True)
     parser.add_argument("--format", choices=("json", "markdown"), default="json")
+    parser.add_argument(
+        "--require-all",
+        action="store_true",
+        help="Mark every selected pair as must-pass",
+    )
     args = parser.parse_args(argv)
     try:
         from .reports import load_manifest
 
         rows = load_manifest(args.manifest)
+        if args.require_all:
+            rows = [dict(row, must_pass=True) for row in rows]
         comparison = metrics.compare(rows, args.base, args.candidate)
         payload = {"comparison": comparison}
         if args.action == "report":

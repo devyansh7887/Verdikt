@@ -1,0 +1,44 @@
+.guide {
+  margin-top: 26px;
+  background: #edf2ff;
+  border: 1px solid #ccd9f9;
+  border-radius: 12px;
+  padding: 16px 22px;
+  color: #263d70;
+}
+.guide label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 650;
+  color: #163ea7;
+}
+.guide p {
+  margin-top: 9px;
+  line-height: 1.65;
+  max-width: 80ch;
+}
+.guide select {
+  padding: 7px 12px;
+  background: white;
+  border: 1px solid #a6b5d6;
+  border-radius: 7px;
+  min-width: 190px;
+}
+.replay footer {
+  margin: 28px 0;
+  color: #53617d;
+  line-height: 1.6;
+}
+@media (max-width: 600px) {
+  .guide {
+    padding: 14px;
+    margin-top: 16px;
+  }
+  .guide select {
+    width: 100%;
+  }
+  .guide p {
+    font-size: 13px;
+  }
+}

@@ -86,6 +86,8 @@ def test_cli_formats(
     args = ["compare", "--base", "A", "--candidate", "B", "--manifest", "sample"]
     assert cli.main(args) == 0
     assert json.loads(capsys.readouterr().out)["exit_code"] == 0
+    assert cli.main(args + ["--require-all"]) == 1
+    assert json.loads(capsys.readouterr().out)["must_pass_failures"] > 0
     rows[7]["must_pass"] = True
     assert cli.main(args + ["--format", "markdown"]) == 1
     assert "3 fixes" in capsys.readouterr().out

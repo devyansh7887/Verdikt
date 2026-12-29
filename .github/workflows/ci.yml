@@ -3,7 +3,7 @@ on: workflow_dispatch
 permissions:
   contents: read
 jobs:
-  phase-two:
+  release-candidate:
     runs-on: macos-15
     timeout-minutes: 20
     steps:
@@ -11,12 +11,12 @@ jobs:
         with:
           persist-credentials: false
       - run: make up
-      - run: make smoke test check
+      - run: make smoke collect-local evaluate-offline test check test-gate benchmark operations prepare-review
       - run: |
           export PATH="$PWD/.local/node/bin:$PATH"
           cd frontend
           ./node_modules/.bin/playwright install chromium
-          USE_CHROMIUM=1 npm run e2e
-      - run: USE_CHROMIUM=1 make review-e2e
+          WITH_REPORTS=1 USE_CHROMIUM=1 npm run e2e
+      - run: USE_CHROMIUM=1 make review-e2e demo-test
       - if: always()
         run: make down

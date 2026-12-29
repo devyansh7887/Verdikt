@@ -1,10 +1,10 @@
 #!/bin/bash
 set -eu
-for service in web api worker; do
+for service in web api worker demo; do
   if test -f ".local/$service.pid"; then
     pid=$(cat ".local/$service.pid")
     case "$(ps -p "$pid" -o command= || true)" in
-      *"app.api:app"*|*"app.worker"*|*"vite frontend"*) kill "$pid";;
+      *"app.api:app"*|*"app.worker"*|*"vite frontend"*|*"http.server 5175"*".local/demo"*) kill "$pid";;
     esac
   fi
 done
