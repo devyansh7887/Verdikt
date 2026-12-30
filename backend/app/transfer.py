@@ -11,9 +11,29 @@ from .semantic import predict as lookup
 SEED = 47192
 FAMILIES = 40
 ALLOWED = frozenset(
-    "trace_id span_id parent_id start_ns name tool operation status error_type "
-    "attempt max_attempts retry_group depends_on input output truncated task stage "
-    "step_index dataset_version tool_call_id".split()
+    [
+        "trace_id",
+        "span_id",
+        "parent_id",
+        "start_ns",
+        "name",
+        "tool",
+        "operation",
+        "status",
+        "error_type",
+        "attempt",
+        "max_attempts",
+        "retry_group",
+        "depends_on",
+        "input",
+        "output",
+        "truncated",
+        "task",
+        "stage",
+        "step_index",
+        "dataset_version",
+        "tool_call_id",
+    ]
 )
 
 
