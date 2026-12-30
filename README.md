@@ -2,7 +2,7 @@
 
 **Find the first action that explains a failed agent run.** A tool can return success while editing the wrong file. Verdikt follows dependencies back from the submitted result, shows the evidence for a candidate mistake and explains when the trace cannot support a diagnosis.
 
-[Explore the trace library](https://verdikkt.vercel.app/) · [Study and limitations](RELEASE.md) · [Evaluation protocol](EVALUATION.md) · [Trace contract](SPEC.md)
+[Explore the trace library](https://verdikkt.vercel.app/) · [Failure localisation](eval/transfer.md) · [Study and limitations](RELEASE.md) · [Evaluation protocol](EVALUATION.md) · [Trace contract](SPEC.md)
 
 ![Verdikt’s public trace library with six synthetic examples](docs/library.png)
 
@@ -17,7 +17,24 @@ The public demo replays six synthetic traces in your browser. **Study** shows a 
 
 ![The suspected edit and recovered read with pinned evidence](docs/verdikt.png)
 
-### Evidence so far
+## Failure localisation on unfamiliar workflows
+
+The default rules abstained on both new workflows. A separate experimental CLI method follows dependencies, excludes recoveries and compares fields passed between tools. On **400 simulated route and invoice runs**, it identified **160/240 injected failures (66.7%)** with synthetic inputs and outputs, versus **54/240 (22.5%)** for first error and **120/240 (50%)** for the step before submission. Metadata alone yielded 80/240. No paid inference was used.
+
+The experimental method raised **0/160 false alarms** on these controls. It missed all 80 silent selection and arithmetic faults. It also flagged a valid unit conversion in a separate test. Each workflow had an executable output checker and each failure had a matching successful rerun. These are synthetic measurements. Human and production accuracy remain unverified.
+
+- [Seven methods, precision, recall, uncertainty and overhead](eval/transfer.md) detail the 0.800 run F1 and 0.179 ms p95 diagnosis time on short, predecoded traces.
+- [Controlled drift](eval/drift-study.md) detected 196/196 strong shifts and 80/196 mild shifts. Six of 196 matched stationary streams raised false alarms.
+- [Alfred Desktop integration](eval/alfred.md) exercised Java decisions through OTLP, FastAPI, PostgreSQL and a worker. All methods missed an omitted reservation.
+
+After setup, reproduce the study and try the opt-in comparison locally.
+
+```sh
+make transfer-eval drift-study
+bin/verdikt diagnose fixtures/wrong-target.json --synthetic
+```
+
+### Other evidence
 
 | Question | Result | Limitation |
 | --- | --- | --- |

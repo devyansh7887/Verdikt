@@ -179,3 +179,26 @@ Local reproduction with the existing archived and extended cohorts, JUDGE_MODE=o
 For developers evaluating unfamiliar traces, test whether Verdikt can find the changed action more reliably than the first observed error. Keep the existing default fixed. Compare it with a separate experimental dependency and data consistency heuristic, first and last error, first unrecovered error and a terminal predecessor. Freeze predictors and sampling before opening the independently authored workflows. Use 40 families per workflow and seed 47192. Hold out both workflows in full. No fitting, outcome access, tuning after exposure, hidden skips or paid calls. Derive reference outcomes from an executable checker and verify each injected cause against a passing twin. Keep interventions separate from natural failures and human data.
 
 Report pooled, by workflow and intervention, exact top-1 with abstentions as misses, run and step confusion counts, precision, recall, F1, false positives on passes, paired 2,000-family bootstrap intervals and timing distributions. Measure wall and CPU time and Python allocation overhead separately from agent and queue time. Exercise the real drift implementation on replicated control, shift and restoration sequences. Run a separate integration with an unrelated decision application using only synthetic input and no external writes. Reproduce results from the CLI, include negative evidence, retest existing paths, and keep changes local.
+
+Post-measurement acceptance for an opt-in CLI. A developer can try the frozen predictors on one local OTLP export with no database, writes or provider access. Bound input, default to metadata, never echo payloads, reject incomplete/cyclic references and mixed runs. Test ambiguous candidates, label masking, scoring, legitimate transformations, and evidence loss. Leave production worker decisions unchanged.
+
+### Transfer results and verification
+
+Frozen predictor and sampling commit `a7eacbb`. Generator and scoring commit `2e4bac8`. [Transfer study](eval/transfer.md) and [aggregate scorecard](eval/transfer-results.json) record 400 synthetic runs, 240 verified single interventions and 160 passing controls. The experimental method located 160 faults with rich synthetic capture and 80 using metadata. Existing rules abstained. The frozen predictor stayed unchanged. Its zero false alarms on this test did not survive a separate unit conversion counterexample. The CLI checks parent and dependency structure before invoking the normalized-input predictor.
+
+The [monitor stress test](eval/drift-study.md) and [Alfred bridge](eval/alfred.md) measure different things. The monitor missed 116/196 mild shifts. Alfred's authentic Java policies ran with synthetic inputs and three traces. All seven methods missed the one omitted calendar entry. Keep the experimental CLI out of default worker decisions. Use fresh workflows and human evidence for the next generalisation test. No production traffic, paid model calls, human grades or developer times were collected.
+
+Reproduction from the repository root after setup, with pinned sibling checkouts, the local Chromium shell installed and the existing Verdikt study cohorts:
+
+```sh
+export JUDGE_MODE=off VERDIKT_PAID_APPROVAL=false ALLOW_EXTERNAL_CONTENT=false
+export GROUNDWORK_REPO=../../Groundwork/groundwork
+export ALFRED_REPO=../../Alfred-Outreach/Alfred-Desktop
+export JAVA_HOME="$ALFRED_REPO/.tools/jdk-21.0.13.1+2/Contents/Home"
+export USE_CHROMIUM=1 WITH_REPORTS=1 WITH_ARCHIVE=1 WITH_EXTENDED=1
+make test-alfred test check test-gate validate-review verify transfer-eval drift-study operations
+make e2e review-e2e demo-test
+bin/verdikt diagnose fixtures/wrong-target.json --synthetic
+```
+
+All exited 0. Four Alfred tests also ran within the 241 backend passes. One upstream Starlette TestClient deprecation warning. Ruff, mypy on 69 files, TypeScript and production build passed. 13 gate tests passed. Validation rolled back 80 assignments for 40 signed snapshots. Main browser 13 passed, blind review one passed, static replay 14 passed. The CLI identified step 0003. The scorecard reproduced exactly and operations reported zero provider attempts. The updated manual CI workflow passed local actionlint. No remote workflow or deployment was triggered for this local update.

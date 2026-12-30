@@ -1,0 +1,2550 @@
+{
+  "dependency_minus_baseline_top1": {
+    "first_error": {
+      "difference": 0.44166666666666665,
+      "high": 0.475,
+      "invalid": 0,
+      "low": 0.4083333333333333,
+      "reason": null,
+      "replicates": 2000,
+      "seed": 290921
+    },
+    "last_error": {
+      "difference": 0.6666666666666666,
+      "high": 0.6666666666666666,
+      "invalid": 0,
+      "low": 0.6666666666666666,
+      "reason": null,
+      "replicates": 2000,
+      "seed": 290921
+    },
+    "lookup": {
+      "difference": 0.6666666666666666,
+      "high": 0.6666666666666666,
+      "invalid": 0,
+      "low": 0.6666666666666666,
+      "reason": null,
+      "replicates": 2000,
+      "seed": 290921
+    },
+    "predecessor": {
+      "difference": 0.16666666666666666,
+      "high": 0.20416666666666666,
+      "invalid": 0,
+      "low": 0.12916666666666668,
+      "reason": null,
+      "replicates": 2000,
+      "seed": 290921
+    },
+    "rules": {
+      "difference": 0.6666666666666666,
+      "high": 0.6666666666666666,
+      "invalid": 0,
+      "low": 0.6666666666666666,
+      "reason": null,
+      "replicates": 2000,
+      "seed": 290921
+    },
+    "unrecovered": {
+      "difference": 0.3333333333333333,
+      "high": 0.3333333333333333,
+      "invalid": 0,
+      "low": 0.3333333333333333,
+      "reason": null,
+      "replicates": 2000,
+      "seed": 290921
+    }
+  },
+  "families_per_workflow": 40,
+  "generator_sha256": "dcc6136834f8946b2d8115a6c807b5029332f4e70cac3b119cbb598a8e9139ca",
+  "intervention": {
+    "billing/clean": {
+      "dependency": {
+        "correct": 0,
+        "failure_coverage": null,
+        "failures": 0,
+        "run": {
+          "f1": null,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": null,
+          "recall": null,
+          "tn": 40,
+          "tp": 0
+        },
+        "runs": 40,
+        "step": {
+          "f1": null,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": null,
+          "recall": null,
+          "tn": 200,
+          "tp": 0
+        },
+        "top1": null
+      },
+      "first_error": {
+        "correct": 0,
+        "failure_coverage": null,
+        "failures": 0,
+        "run": {
+          "f1": null,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": null,
+          "recall": null,
+          "tn": 40,
+          "tp": 0
+        },
+        "runs": 40,
+        "step": {
+          "f1": null,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": null,
+          "recall": null,
+          "tn": 200,
+          "tp": 0
+        },
+        "top1": null
+      },
+      "last_error": {
+        "correct": 0,
+        "failure_coverage": null,
+        "failures": 0,
+        "run": {
+          "f1": null,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": null,
+          "recall": null,
+          "tn": 40,
+          "tp": 0
+        },
+        "runs": 40,
+        "step": {
+          "f1": null,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": null,
+          "recall": null,
+          "tn": 200,
+          "tp": 0
+        },
+        "top1": null
+      },
+      "lookup": {
+        "correct": 0,
+        "failure_coverage": null,
+        "failures": 0,
+        "run": {
+          "f1": null,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": null,
+          "recall": null,
+          "tn": 40,
+          "tp": 0
+        },
+        "runs": 40,
+        "step": {
+          "f1": null,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": null,
+          "recall": null,
+          "tn": 200,
+          "tp": 0
+        },
+        "top1": null
+      },
+      "predecessor": {
+        "correct": 0,
+        "failure_coverage": null,
+        "failures": 0,
+        "run": {
+          "f1": 0.0,
+          "false_positive_rate": 1.0,
+          "fn": 0,
+          "fp": 40,
+          "precision": 0.0,
+          "recall": null,
+          "tn": 0,
+          "tp": 0
+        },
+        "runs": 40,
+        "step": {
+          "f1": 0.0,
+          "false_positive_rate": 0.2,
+          "fn": 0,
+          "fp": 40,
+          "precision": 0.0,
+          "recall": null,
+          "tn": 160,
+          "tp": 0
+        },
+        "top1": null
+      },
+      "rules": {
+        "correct": 0,
+        "failure_coverage": null,
+        "failures": 0,
+        "run": {
+          "f1": null,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": null,
+          "recall": null,
+          "tn": 40,
+          "tp": 0
+        },
+        "runs": 40,
+        "step": {
+          "f1": null,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": null,
+          "recall": null,
+          "tn": 200,
+          "tp": 0
+        },
+        "top1": null
+      },
+      "unrecovered": {
+        "correct": 0,
+        "failure_coverage": null,
+        "failures": 0,
+        "run": {
+          "f1": null,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": null,
+          "recall": null,
+          "tn": 40,
+          "tp": 0
+        },
+        "runs": 40,
+        "step": {
+          "f1": null,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": null,
+          "recall": null,
+          "tn": 200,
+          "tp": 0
+        },
+        "top1": null
+      }
+    },
+    "billing/coupon": {
+      "dependency": {
+        "correct": 40,
+        "failure_coverage": 1.0,
+        "failures": 40,
+        "run": {
+          "f1": 1.0,
+          "false_positive_rate": null,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 0,
+          "tp": 40
+        },
+        "runs": 40,
+        "step": {
+          "f1": 1.0,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 186,
+          "tp": 40
+        },
+        "top1": 1.0
+      },
+      "first_error": {
+        "correct": 27,
+        "failure_coverage": 1.0,
+        "failures": 40,
+        "run": {
+          "f1": 1.0,
+          "false_positive_rate": null,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 0,
+          "tp": 40
+        },
+        "runs": 40,
+        "step": {
+          "f1": 0.675,
+          "false_positive_rate": 0.06989247311827956,
+          "fn": 13,
+          "fp": 13,
+          "precision": 0.675,
+          "recall": 0.675,
+          "tn": 173,
+          "tp": 27
+        },
+        "top1": 0.675
+      },
+      "last_error": {
+        "correct": 0,
+        "failure_coverage": 1.0,
+        "failures": 40,
+        "run": {
+          "f1": 1.0,
+          "false_positive_rate": null,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 0,
+          "tp": 40
+        },
+        "runs": 40,
+        "step": {
+          "f1": 0.0,
+          "false_positive_rate": 0.21505376344086022,
+          "fn": 40,
+          "fp": 40,
+          "precision": 0.0,
+          "recall": 0.0,
+          "tn": 146,
+          "tp": 0
+        },
+        "top1": 0.0
+      },
+      "lookup": {
+        "correct": 0,
+        "failure_coverage": 0.0,
+        "failures": 40,
+        "run": {
+          "f1": 0.0,
+          "false_positive_rate": null,
+          "fn": 40,
+          "fp": 0,
+          "precision": null,
+          "recall": 0.0,
+          "tn": 0,
+          "tp": 0
+        },
+        "runs": 40,
+        "step": {
+          "f1": 0.0,
+          "false_positive_rate": 0.0,
+          "fn": 40,
+          "fp": 0,
+          "precision": null,
+          "recall": 0.0,
+          "tn": 186,
+          "tp": 0
+        },
+        "top1": 0.0
+      },
+      "predecessor": {
+        "correct": 0,
+        "failure_coverage": 1.0,
+        "failures": 40,
+        "run": {
+          "f1": 1.0,
+          "false_positive_rate": null,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 0,
+          "tp": 40
+        },
+        "runs": 40,
+        "step": {
+          "f1": 0.0,
+          "false_positive_rate": 0.21505376344086022,
+          "fn": 40,
+          "fp": 40,
+          "precision": 0.0,
+          "recall": 0.0,
+          "tn": 146,
+          "tp": 0
+        },
+        "top1": 0.0
+      },
+      "rules": {
+        "correct": 0,
+        "failure_coverage": 0.0,
+        "failures": 40,
+        "run": {
+          "f1": 0.0,
+          "false_positive_rate": null,
+          "fn": 40,
+          "fp": 0,
+          "precision": null,
+          "recall": 0.0,
+          "tn": 0,
+          "tp": 0
+        },
+        "runs": 40,
+        "step": {
+          "f1": 0.0,
+          "false_positive_rate": 0.0,
+          "fn": 40,
+          "fp": 0,
+          "precision": null,
+          "recall": 0.0,
+          "tn": 186,
+          "tp": 0
+        },
+        "top1": 0.0
+      },
+      "unrecovered": {
+        "correct": 40,
+        "failure_coverage": 1.0,
+        "failures": 40,
+        "run": {
+          "f1": 1.0,
+          "false_positive_rate": null,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 0,
+          "tp": 40
+        },
+        "runs": 40,
+        "step": {
+          "f1": 1.0,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 186,
+          "tp": 40
+        },
+        "top1": 1.0
+      }
+    },
+    "billing/handoff": {
+      "dependency": {
+        "correct": 40,
+        "failure_coverage": 1.0,
+        "failures": 40,
+        "run": {
+          "f1": 1.0,
+          "false_positive_rate": null,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 0,
+          "tp": 40
+        },
+        "runs": 40,
+        "step": {
+          "f1": 1.0,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 187,
+          "tp": 40
+        },
+        "top1": 1.0
+      },
+      "first_error": {
+        "correct": 0,
+        "failure_coverage": 0.5,
+        "failures": 40,
+        "run": {
+          "f1": 0.6666666666666666,
+          "false_positive_rate": null,
+          "fn": 20,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 0.5,
+          "tn": 0,
+          "tp": 20
+        },
+        "runs": 40,
+        "step": {
+          "f1": 0.0,
+          "false_positive_rate": 0.10695187165775401,
+          "fn": 40,
+          "fp": 20,
+          "precision": 0.0,
+          "recall": 0.0,
+          "tn": 167,
+          "tp": 0
+        },
+        "top1": 0.0
+      },
+      "last_error": {
+        "correct": 0,
+        "failure_coverage": 0.5,
+        "failures": 40,
+        "run": {
+          "f1": 0.6666666666666666,
+          "false_positive_rate": null,
+          "fn": 20,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 0.5,
+          "tn": 0,
+          "tp": 20
+        },
+        "runs": 40,
+        "step": {
+          "f1": 0.0,
+          "false_positive_rate": 0.10695187165775401,
+          "fn": 40,
+          "fp": 20,
+          "precision": 0.0,
+          "recall": 0.0,
+          "tn": 167,
+          "tp": 0
+        },
+        "top1": 0.0
+      },
+      "lookup": {
+        "correct": 0,
+        "failure_coverage": 0.0,
+        "failures": 40,
+        "run": {
+          "f1": 0.0,
+          "false_positive_rate": null,
+          "fn": 40,
+          "fp": 0,
+          "precision": null,
+          "recall": 0.0,
+          "tn": 0,
+          "tp": 0
+        },
+        "runs": 40,
+        "step": {
+          "f1": 0.0,
+          "false_positive_rate": 0.0,
+          "fn": 40,
+          "fp": 0,
+          "precision": null,
+          "recall": 0.0,
+          "tn": 187,
+          "tp": 0
+        },
+        "top1": 0.0
+      },
+      "predecessor": {
+        "correct": 0,
+        "failure_coverage": 1.0,
+        "failures": 40,
+        "run": {
+          "f1": 1.0,
+          "false_positive_rate": null,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 0,
+          "tp": 40
+        },
+        "runs": 40,
+        "step": {
+          "f1": 0.0,
+          "false_positive_rate": 0.21390374331550802,
+          "fn": 40,
+          "fp": 40,
+          "precision": 0.0,
+          "recall": 0.0,
+          "tn": 147,
+          "tp": 0
+        },
+        "top1": 0.0
+      },
+      "rules": {
+        "correct": 0,
+        "failure_coverage": 0.0,
+        "failures": 40,
+        "run": {
+          "f1": 0.0,
+          "false_positive_rate": null,
+          "fn": 40,
+          "fp": 0,
+          "precision": null,
+          "recall": 0.0,
+          "tn": 0,
+          "tp": 0
+        },
+        "runs": 40,
+        "step": {
+          "f1": 0.0,
+          "false_positive_rate": 0.0,
+          "fn": 40,
+          "fp": 0,
+          "precision": null,
+          "recall": 0.0,
+          "tn": 187,
+          "tp": 0
+        },
+        "top1": 0.0
+      },
+      "unrecovered": {
+        "correct": 0,
+        "failure_coverage": 0.325,
+        "failures": 40,
+        "run": {
+          "f1": 0.49056603773584906,
+          "false_positive_rate": null,
+          "fn": 27,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 0.325,
+          "tn": 0,
+          "tp": 13
+        },
+        "runs": 40,
+        "step": {
+          "f1": 0.0,
+          "false_positive_rate": 0.06951871657754011,
+          "fn": 40,
+          "fp": 13,
+          "precision": 0.0,
+          "recall": 0.0,
+          "tn": 174,
+          "tp": 0
+        },
+        "top1": 0.0
+      }
+    },
+    "billing/noise": {
+      "dependency": {
+        "correct": 0,
+        "failure_coverage": null,
+        "failures": 0,
+        "run": {
+          "f1": null,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": null,
+          "recall": null,
+          "tn": 40,
+          "tp": 0
+        },
+        "runs": 40,
+        "step": {
+          "f1": null,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": null,
+          "recall": null,
+          "tn": 253,
+          "tp": 0
+        },
+        "top1": null
+      },
+      "first_error": {
+        "correct": 0,
+        "failure_coverage": null,
+        "failures": 0,
+        "run": {
+          "f1": 0.0,
+          "false_positive_rate": 1.0,
+          "fn": 0,
+          "fp": 40,
+          "precision": 0.0,
+          "recall": null,
+          "tn": 0,
+          "tp": 0
+        },
+        "runs": 40,
+        "step": {
+          "f1": 0.0,
+          "false_positive_rate": 0.15810276679841898,
+          "fn": 0,
+          "fp": 40,
+          "precision": 0.0,
+          "recall": null,
+          "tn": 213,
+          "tp": 0
+        },
+        "top1": null
+      },
+      "last_error": {
+        "correct": 0,
+        "failure_coverage": null,
+        "failures": 0,
+        "run": {
+          "f1": 0.0,
+          "false_positive_rate": 1.0,
+          "fn": 0,
+          "fp": 40,
+          "precision": 0.0,
+          "recall": null,
+          "tn": 0,
+          "tp": 0
+        },
+        "runs": 40,
+        "step": {
+          "f1": 0.0,
+          "false_positive_rate": 0.15810276679841898,
+          "fn": 0,
+          "fp": 40,
+          "precision": 0.0,
+          "recall": null,
+          "tn": 213,
+          "tp": 0
+        },
+        "top1": null
+      },
+      "lookup": {
+        "correct": 0,
+        "failure_coverage": null,
+        "failures": 0,
+        "run": {
+          "f1": null,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": null,
+          "recall": null,
+          "tn": 40,
+          "tp": 0
+        },
+        "runs": 40,
+        "step": {
+          "f1": null,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": null,
+          "recall": null,
+          "tn": 253,
+          "tp": 0
+        },
+        "top1": null
+      },
+      "predecessor": {
+        "correct": 0,
+        "failure_coverage": null,
+        "failures": 0,
+        "run": {
+          "f1": 0.0,
+          "false_positive_rate": 1.0,
+          "fn": 0,
+          "fp": 40,
+          "precision": 0.0,
+          "recall": null,
+          "tn": 0,
+          "tp": 0
+        },
+        "runs": 40,
+        "step": {
+          "f1": 0.0,
+          "false_positive_rate": 0.15810276679841898,
+          "fn": 0,
+          "fp": 40,
+          "precision": 0.0,
+          "recall": null,
+          "tn": 213,
+          "tp": 0
+        },
+        "top1": null
+      },
+      "rules": {
+        "correct": 0,
+        "failure_coverage": null,
+        "failures": 0,
+        "run": {
+          "f1": null,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": null,
+          "recall": null,
+          "tn": 40,
+          "tp": 0
+        },
+        "runs": 40,
+        "step": {
+          "f1": null,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": null,
+          "recall": null,
+          "tn": 253,
+          "tp": 0
+        },
+        "top1": null
+      },
+      "unrecovered": {
+        "correct": 0,
+        "failure_coverage": null,
+        "failures": 0,
+        "run": {
+          "f1": 0.0,
+          "false_positive_rate": 0.65,
+          "fn": 0,
+          "fp": 26,
+          "precision": 0.0,
+          "recall": null,
+          "tn": 14,
+          "tp": 0
+        },
+        "runs": 40,
+        "step": {
+          "f1": 0.0,
+          "false_positive_rate": 0.10276679841897234,
+          "fn": 0,
+          "fp": 26,
+          "precision": 0.0,
+          "recall": null,
+          "tn": 227,
+          "tp": 0
+        },
+        "top1": null
+      }
+    },
+    "billing/tax": {
+      "dependency": {
+        "correct": 0,
+        "failure_coverage": 0.0,
+        "failures": 40,
+        "run": {
+          "f1": 0.0,
+          "false_positive_rate": null,
+          "fn": 40,
+          "fp": 0,
+          "precision": null,
+          "recall": 0.0,
+          "tn": 0,
+          "tp": 0
+        },
+        "runs": 40,
+        "step": {
+          "f1": 0.0,
+          "false_positive_rate": 0.0,
+          "fn": 40,
+          "fp": 0,
+          "precision": null,
+          "recall": 0.0,
+          "tn": 186,
+          "tp": 0
+        },
+        "top1": 0.0
+      },
+      "first_error": {
+        "correct": 0,
+        "failure_coverage": 0.5,
+        "failures": 40,
+        "run": {
+          "f1": 0.6666666666666666,
+          "false_positive_rate": null,
+          "fn": 20,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 0.5,
+          "tn": 0,
+          "tp": 20
+        },
+        "runs": 40,
+        "step": {
+          "f1": 0.0,
+          "false_positive_rate": 0.10752688172043011,
+          "fn": 40,
+          "fp": 20,
+          "precision": 0.0,
+          "recall": 0.0,
+          "tn": 166,
+          "tp": 0
+        },
+        "top1": 0.0
+      },
+      "last_error": {
+        "correct": 0,
+        "failure_coverage": 0.5,
+        "failures": 40,
+        "run": {
+          "f1": 0.6666666666666666,
+          "false_positive_rate": null,
+          "fn": 20,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 0.5,
+          "tn": 0,
+          "tp": 20
+        },
+        "runs": 40,
+        "step": {
+          "f1": 0.0,
+          "false_positive_rate": 0.10752688172043011,
+          "fn": 40,
+          "fp": 20,
+          "precision": 0.0,
+          "recall": 0.0,
+          "tn": 166,
+          "tp": 0
+        },
+        "top1": 0.0
+      },
+      "lookup": {
+        "correct": 0,
+        "failure_coverage": 0.0,
+        "failures": 40,
+        "run": {
+          "f1": 0.0,
+          "false_positive_rate": null,
+          "fn": 40,
+          "fp": 0,
+          "precision": null,
+          "recall": 0.0,
+          "tn": 0,
+          "tp": 0
+        },
+        "runs": 40,
+        "step": {
+          "f1": 0.0,
+          "false_positive_rate": 0.0,
+          "fn": 40,
+          "fp": 0,
+          "precision": null,
+          "recall": 0.0,
+          "tn": 186,
+          "tp": 0
+        },
+        "top1": 0.0
+      },
+      "predecessor": {
+        "correct": 40,
+        "failure_coverage": 1.0,
+        "failures": 40,
+        "run": {
+          "f1": 1.0,
+          "false_positive_rate": null,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 0,
+          "tp": 40
+        },
+        "runs": 40,
+        "step": {
+          "f1": 1.0,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 186,
+          "tp": 40
+        },
+        "top1": 1.0
+      },
+      "rules": {
+        "correct": 0,
+        "failure_coverage": 0.0,
+        "failures": 40,
+        "run": {
+          "f1": 0.0,
+          "false_positive_rate": null,
+          "fn": 40,
+          "fp": 0,
+          "precision": null,
+          "recall": 0.0,
+          "tn": 0,
+          "tp": 0
+        },
+        "runs": 40,
+        "step": {
+          "f1": 0.0,
+          "false_positive_rate": 0.0,
+          "fn": 40,
+          "fp": 0,
+          "precision": null,
+          "recall": 0.0,
+          "tn": 186,
+          "tp": 0
+        },
+        "top1": 0.0
+      },
+      "unrecovered": {
+        "correct": 0,
+        "failure_coverage": 0.325,
+        "failures": 40,
+        "run": {
+          "f1": 0.49056603773584906,
+          "false_positive_rate": null,
+          "fn": 27,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 0.325,
+          "tn": 0,
+          "tp": 13
+        },
+        "runs": 40,
+        "step": {
+          "f1": 0.0,
+          "false_positive_rate": 0.06989247311827956,
+          "fn": 40,
+          "fp": 13,
+          "precision": 0.0,
+          "recall": 0.0,
+          "tn": 173,
+          "tp": 0
+        },
+        "top1": 0.0
+      }
+    },
+    "transfer/choose": {
+      "dependency": {
+        "correct": 0,
+        "failure_coverage": 0.0,
+        "failures": 40,
+        "run": {
+          "f1": 0.0,
+          "false_positive_rate": null,
+          "fn": 40,
+          "fp": 0,
+          "precision": null,
+          "recall": 0.0,
+          "tn": 0,
+          "tp": 0
+        },
+        "runs": 40,
+        "step": {
+          "f1": 0.0,
+          "false_positive_rate": 0.0,
+          "fn": 40,
+          "fp": 0,
+          "precision": null,
+          "recall": 0.0,
+          "tn": 186,
+          "tp": 0
+        },
+        "top1": 0.0
+      },
+      "first_error": {
+        "correct": 0,
+        "failure_coverage": 0.5,
+        "failures": 40,
+        "run": {
+          "f1": 0.6666666666666666,
+          "false_positive_rate": null,
+          "fn": 20,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 0.5,
+          "tn": 0,
+          "tp": 20
+        },
+        "runs": 40,
+        "step": {
+          "f1": 0.0,
+          "false_positive_rate": 0.10752688172043011,
+          "fn": 40,
+          "fp": 20,
+          "precision": 0.0,
+          "recall": 0.0,
+          "tn": 166,
+          "tp": 0
+        },
+        "top1": 0.0
+      },
+      "last_error": {
+        "correct": 0,
+        "failure_coverage": 0.5,
+        "failures": 40,
+        "run": {
+          "f1": 0.6666666666666666,
+          "false_positive_rate": null,
+          "fn": 20,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 0.5,
+          "tn": 0,
+          "tp": 20
+        },
+        "runs": 40,
+        "step": {
+          "f1": 0.0,
+          "false_positive_rate": 0.10752688172043011,
+          "fn": 40,
+          "fp": 20,
+          "precision": 0.0,
+          "recall": 0.0,
+          "tn": 166,
+          "tp": 0
+        },
+        "top1": 0.0
+      },
+      "lookup": {
+        "correct": 0,
+        "failure_coverage": 0.0,
+        "failures": 40,
+        "run": {
+          "f1": 0.0,
+          "false_positive_rate": null,
+          "fn": 40,
+          "fp": 0,
+          "precision": null,
+          "recall": 0.0,
+          "tn": 0,
+          "tp": 0
+        },
+        "runs": 40,
+        "step": {
+          "f1": 0.0,
+          "false_positive_rate": 0.0,
+          "fn": 40,
+          "fp": 0,
+          "precision": null,
+          "recall": 0.0,
+          "tn": 186,
+          "tp": 0
+        },
+        "top1": 0.0
+      },
+      "predecessor": {
+        "correct": 0,
+        "failure_coverage": 1.0,
+        "failures": 40,
+        "run": {
+          "f1": 1.0,
+          "false_positive_rate": null,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 0,
+          "tp": 40
+        },
+        "runs": 40,
+        "step": {
+          "f1": 0.0,
+          "false_positive_rate": 0.21505376344086022,
+          "fn": 40,
+          "fp": 40,
+          "precision": 0.0,
+          "recall": 0.0,
+          "tn": 146,
+          "tp": 0
+        },
+        "top1": 0.0
+      },
+      "rules": {
+        "correct": 0,
+        "failure_coverage": 0.0,
+        "failures": 40,
+        "run": {
+          "f1": 0.0,
+          "false_positive_rate": null,
+          "fn": 40,
+          "fp": 0,
+          "precision": null,
+          "recall": 0.0,
+          "tn": 0,
+          "tp": 0
+        },
+        "runs": 40,
+        "step": {
+          "f1": 0.0,
+          "false_positive_rate": 0.0,
+          "fn": 40,
+          "fp": 0,
+          "precision": null,
+          "recall": 0.0,
+          "tn": 186,
+          "tp": 0
+        },
+        "top1": 0.0
+      },
+      "unrecovered": {
+        "correct": 0,
+        "failure_coverage": 0.325,
+        "failures": 40,
+        "run": {
+          "f1": 0.49056603773584906,
+          "false_positive_rate": null,
+          "fn": 27,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 0.325,
+          "tn": 0,
+          "tp": 13
+        },
+        "runs": 40,
+        "step": {
+          "f1": 0.0,
+          "false_positive_rate": 0.06989247311827956,
+          "fn": 40,
+          "fp": 13,
+          "precision": 0.0,
+          "recall": 0.0,
+          "tn": 173,
+          "tp": 0
+        },
+        "top1": 0.0
+      }
+    },
+    "transfer/clean": {
+      "dependency": {
+        "correct": 0,
+        "failure_coverage": null,
+        "failures": 0,
+        "run": {
+          "f1": null,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": null,
+          "recall": null,
+          "tn": 40,
+          "tp": 0
+        },
+        "runs": 40,
+        "step": {
+          "f1": null,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": null,
+          "recall": null,
+          "tn": 200,
+          "tp": 0
+        },
+        "top1": null
+      },
+      "first_error": {
+        "correct": 0,
+        "failure_coverage": null,
+        "failures": 0,
+        "run": {
+          "f1": null,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": null,
+          "recall": null,
+          "tn": 40,
+          "tp": 0
+        },
+        "runs": 40,
+        "step": {
+          "f1": null,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": null,
+          "recall": null,
+          "tn": 200,
+          "tp": 0
+        },
+        "top1": null
+      },
+      "last_error": {
+        "correct": 0,
+        "failure_coverage": null,
+        "failures": 0,
+        "run": {
+          "f1": null,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": null,
+          "recall": null,
+          "tn": 40,
+          "tp": 0
+        },
+        "runs": 40,
+        "step": {
+          "f1": null,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": null,
+          "recall": null,
+          "tn": 200,
+          "tp": 0
+        },
+        "top1": null
+      },
+      "lookup": {
+        "correct": 0,
+        "failure_coverage": null,
+        "failures": 0,
+        "run": {
+          "f1": null,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": null,
+          "recall": null,
+          "tn": 40,
+          "tp": 0
+        },
+        "runs": 40,
+        "step": {
+          "f1": null,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": null,
+          "recall": null,
+          "tn": 200,
+          "tp": 0
+        },
+        "top1": null
+      },
+      "predecessor": {
+        "correct": 0,
+        "failure_coverage": null,
+        "failures": 0,
+        "run": {
+          "f1": 0.0,
+          "false_positive_rate": 1.0,
+          "fn": 0,
+          "fp": 40,
+          "precision": 0.0,
+          "recall": null,
+          "tn": 0,
+          "tp": 0
+        },
+        "runs": 40,
+        "step": {
+          "f1": 0.0,
+          "false_positive_rate": 0.2,
+          "fn": 0,
+          "fp": 40,
+          "precision": 0.0,
+          "recall": null,
+          "tn": 160,
+          "tp": 0
+        },
+        "top1": null
+      },
+      "rules": {
+        "correct": 0,
+        "failure_coverage": null,
+        "failures": 0,
+        "run": {
+          "f1": null,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": null,
+          "recall": null,
+          "tn": 40,
+          "tp": 0
+        },
+        "runs": 40,
+        "step": {
+          "f1": null,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": null,
+          "recall": null,
+          "tn": 200,
+          "tp": 0
+        },
+        "top1": null
+      },
+      "unrecovered": {
+        "correct": 0,
+        "failure_coverage": null,
+        "failures": 0,
+        "run": {
+          "f1": null,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": null,
+          "recall": null,
+          "tn": 40,
+          "tp": 0
+        },
+        "runs": 40,
+        "step": {
+          "f1": null,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": null,
+          "recall": null,
+          "tn": 200,
+          "tp": 0
+        },
+        "top1": null
+      }
+    },
+    "transfer/handoff": {
+      "dependency": {
+        "correct": 40,
+        "failure_coverage": 1.0,
+        "failures": 40,
+        "run": {
+          "f1": 1.0,
+          "false_positive_rate": null,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 0,
+          "tp": 40
+        },
+        "runs": 40,
+        "step": {
+          "f1": 1.0,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 187,
+          "tp": 40
+        },
+        "top1": 1.0
+      },
+      "first_error": {
+        "correct": 0,
+        "failure_coverage": 0.5,
+        "failures": 40,
+        "run": {
+          "f1": 0.6666666666666666,
+          "false_positive_rate": null,
+          "fn": 20,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 0.5,
+          "tn": 0,
+          "tp": 20
+        },
+        "runs": 40,
+        "step": {
+          "f1": 0.0,
+          "false_positive_rate": 0.10695187165775401,
+          "fn": 40,
+          "fp": 20,
+          "precision": 0.0,
+          "recall": 0.0,
+          "tn": 167,
+          "tp": 0
+        },
+        "top1": 0.0
+      },
+      "last_error": {
+        "correct": 0,
+        "failure_coverage": 0.5,
+        "failures": 40,
+        "run": {
+          "f1": 0.6666666666666666,
+          "false_positive_rate": null,
+          "fn": 20,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 0.5,
+          "tn": 0,
+          "tp": 20
+        },
+        "runs": 40,
+        "step": {
+          "f1": 0.0,
+          "false_positive_rate": 0.10695187165775401,
+          "fn": 40,
+          "fp": 20,
+          "precision": 0.0,
+          "recall": 0.0,
+          "tn": 167,
+          "tp": 0
+        },
+        "top1": 0.0
+      },
+      "lookup": {
+        "correct": 0,
+        "failure_coverage": 0.0,
+        "failures": 40,
+        "run": {
+          "f1": 0.0,
+          "false_positive_rate": null,
+          "fn": 40,
+          "fp": 0,
+          "precision": null,
+          "recall": 0.0,
+          "tn": 0,
+          "tp": 0
+        },
+        "runs": 40,
+        "step": {
+          "f1": 0.0,
+          "false_positive_rate": 0.0,
+          "fn": 40,
+          "fp": 0,
+          "precision": null,
+          "recall": 0.0,
+          "tn": 187,
+          "tp": 0
+        },
+        "top1": 0.0
+      },
+      "predecessor": {
+        "correct": 40,
+        "failure_coverage": 1.0,
+        "failures": 40,
+        "run": {
+          "f1": 1.0,
+          "false_positive_rate": null,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 0,
+          "tp": 40
+        },
+        "runs": 40,
+        "step": {
+          "f1": 1.0,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 187,
+          "tp": 40
+        },
+        "top1": 1.0
+      },
+      "rules": {
+        "correct": 0,
+        "failure_coverage": 0.0,
+        "failures": 40,
+        "run": {
+          "f1": 0.0,
+          "false_positive_rate": null,
+          "fn": 40,
+          "fp": 0,
+          "precision": null,
+          "recall": 0.0,
+          "tn": 0,
+          "tp": 0
+        },
+        "runs": 40,
+        "step": {
+          "f1": 0.0,
+          "false_positive_rate": 0.0,
+          "fn": 40,
+          "fp": 0,
+          "precision": null,
+          "recall": 0.0,
+          "tn": 187,
+          "tp": 0
+        },
+        "top1": 0.0
+      },
+      "unrecovered": {
+        "correct": 0,
+        "failure_coverage": 0.325,
+        "failures": 40,
+        "run": {
+          "f1": 0.49056603773584906,
+          "false_positive_rate": null,
+          "fn": 27,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 0.325,
+          "tn": 0,
+          "tp": 13
+        },
+        "runs": 40,
+        "step": {
+          "f1": 0.0,
+          "false_positive_rate": 0.06951871657754011,
+          "fn": 40,
+          "fp": 13,
+          "precision": 0.0,
+          "recall": 0.0,
+          "tn": 174,
+          "tp": 0
+        },
+        "top1": 0.0
+      }
+    },
+    "transfer/noise": {
+      "dependency": {
+        "correct": 0,
+        "failure_coverage": null,
+        "failures": 0,
+        "run": {
+          "f1": null,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": null,
+          "recall": null,
+          "tn": 40,
+          "tp": 0
+        },
+        "runs": 40,
+        "step": {
+          "f1": null,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": null,
+          "recall": null,
+          "tn": 253,
+          "tp": 0
+        },
+        "top1": null
+      },
+      "first_error": {
+        "correct": 0,
+        "failure_coverage": null,
+        "failures": 0,
+        "run": {
+          "f1": 0.0,
+          "false_positive_rate": 1.0,
+          "fn": 0,
+          "fp": 40,
+          "precision": 0.0,
+          "recall": null,
+          "tn": 0,
+          "tp": 0
+        },
+        "runs": 40,
+        "step": {
+          "f1": 0.0,
+          "false_positive_rate": 0.15810276679841898,
+          "fn": 0,
+          "fp": 40,
+          "precision": 0.0,
+          "recall": null,
+          "tn": 213,
+          "tp": 0
+        },
+        "top1": null
+      },
+      "last_error": {
+        "correct": 0,
+        "failure_coverage": null,
+        "failures": 0,
+        "run": {
+          "f1": 0.0,
+          "false_positive_rate": 1.0,
+          "fn": 0,
+          "fp": 40,
+          "precision": 0.0,
+          "recall": null,
+          "tn": 0,
+          "tp": 0
+        },
+        "runs": 40,
+        "step": {
+          "f1": 0.0,
+          "false_positive_rate": 0.15810276679841898,
+          "fn": 0,
+          "fp": 40,
+          "precision": 0.0,
+          "recall": null,
+          "tn": 213,
+          "tp": 0
+        },
+        "top1": null
+      },
+      "lookup": {
+        "correct": 0,
+        "failure_coverage": null,
+        "failures": 0,
+        "run": {
+          "f1": null,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": null,
+          "recall": null,
+          "tn": 40,
+          "tp": 0
+        },
+        "runs": 40,
+        "step": {
+          "f1": null,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": null,
+          "recall": null,
+          "tn": 253,
+          "tp": 0
+        },
+        "top1": null
+      },
+      "predecessor": {
+        "correct": 0,
+        "failure_coverage": null,
+        "failures": 0,
+        "run": {
+          "f1": 0.0,
+          "false_positive_rate": 1.0,
+          "fn": 0,
+          "fp": 40,
+          "precision": 0.0,
+          "recall": null,
+          "tn": 0,
+          "tp": 0
+        },
+        "runs": 40,
+        "step": {
+          "f1": 0.0,
+          "false_positive_rate": 0.15810276679841898,
+          "fn": 0,
+          "fp": 40,
+          "precision": 0.0,
+          "recall": null,
+          "tn": 213,
+          "tp": 0
+        },
+        "top1": null
+      },
+      "rules": {
+        "correct": 0,
+        "failure_coverage": null,
+        "failures": 0,
+        "run": {
+          "f1": null,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": null,
+          "recall": null,
+          "tn": 40,
+          "tp": 0
+        },
+        "runs": 40,
+        "step": {
+          "f1": null,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": null,
+          "recall": null,
+          "tn": 253,
+          "tp": 0
+        },
+        "top1": null
+      },
+      "unrecovered": {
+        "correct": 0,
+        "failure_coverage": null,
+        "failures": 0,
+        "run": {
+          "f1": 0.0,
+          "false_positive_rate": 0.65,
+          "fn": 0,
+          "fp": 26,
+          "precision": 0.0,
+          "recall": null,
+          "tn": 14,
+          "tp": 0
+        },
+        "runs": 40,
+        "step": {
+          "f1": 0.0,
+          "false_positive_rate": 0.10276679841897234,
+          "fn": 0,
+          "fp": 26,
+          "precision": 0.0,
+          "recall": null,
+          "tn": 227,
+          "tp": 0
+        },
+        "top1": null
+      }
+    },
+    "transfer/reserve": {
+      "dependency": {
+        "correct": 40,
+        "failure_coverage": 1.0,
+        "failures": 40,
+        "run": {
+          "f1": 1.0,
+          "false_positive_rate": null,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 0,
+          "tp": 40
+        },
+        "runs": 40,
+        "step": {
+          "f1": 1.0,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 186,
+          "tp": 40
+        },
+        "top1": 1.0
+      },
+      "first_error": {
+        "correct": 27,
+        "failure_coverage": 1.0,
+        "failures": 40,
+        "run": {
+          "f1": 1.0,
+          "false_positive_rate": null,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 0,
+          "tp": 40
+        },
+        "runs": 40,
+        "step": {
+          "f1": 0.675,
+          "false_positive_rate": 0.06989247311827956,
+          "fn": 13,
+          "fp": 13,
+          "precision": 0.675,
+          "recall": 0.675,
+          "tn": 173,
+          "tp": 27
+        },
+        "top1": 0.675
+      },
+      "last_error": {
+        "correct": 0,
+        "failure_coverage": 1.0,
+        "failures": 40,
+        "run": {
+          "f1": 1.0,
+          "false_positive_rate": null,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 0,
+          "tp": 40
+        },
+        "runs": 40,
+        "step": {
+          "f1": 0.0,
+          "false_positive_rate": 0.21505376344086022,
+          "fn": 40,
+          "fp": 40,
+          "precision": 0.0,
+          "recall": 0.0,
+          "tn": 146,
+          "tp": 0
+        },
+        "top1": 0.0
+      },
+      "lookup": {
+        "correct": 0,
+        "failure_coverage": 0.0,
+        "failures": 40,
+        "run": {
+          "f1": 0.0,
+          "false_positive_rate": null,
+          "fn": 40,
+          "fp": 0,
+          "precision": null,
+          "recall": 0.0,
+          "tn": 0,
+          "tp": 0
+        },
+        "runs": 40,
+        "step": {
+          "f1": 0.0,
+          "false_positive_rate": 0.0,
+          "fn": 40,
+          "fp": 0,
+          "precision": null,
+          "recall": 0.0,
+          "tn": 186,
+          "tp": 0
+        },
+        "top1": 0.0
+      },
+      "predecessor": {
+        "correct": 40,
+        "failure_coverage": 1.0,
+        "failures": 40,
+        "run": {
+          "f1": 1.0,
+          "false_positive_rate": null,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 0,
+          "tp": 40
+        },
+        "runs": 40,
+        "step": {
+          "f1": 1.0,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 186,
+          "tp": 40
+        },
+        "top1": 1.0
+      },
+      "rules": {
+        "correct": 0,
+        "failure_coverage": 0.0,
+        "failures": 40,
+        "run": {
+          "f1": 0.0,
+          "false_positive_rate": null,
+          "fn": 40,
+          "fp": 0,
+          "precision": null,
+          "recall": 0.0,
+          "tn": 0,
+          "tp": 0
+        },
+        "runs": 40,
+        "step": {
+          "f1": 0.0,
+          "false_positive_rate": 0.0,
+          "fn": 40,
+          "fp": 0,
+          "precision": null,
+          "recall": 0.0,
+          "tn": 186,
+          "tp": 0
+        },
+        "top1": 0.0
+      },
+      "unrecovered": {
+        "correct": 40,
+        "failure_coverage": 1.0,
+        "failures": 40,
+        "run": {
+          "f1": 1.0,
+          "false_positive_rate": null,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 0,
+          "tp": 40
+        },
+        "runs": 40,
+        "step": {
+          "f1": 1.0,
+          "false_positive_rate": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 186,
+          "tp": 40
+        },
+        "top1": 1.0
+      }
+    }
+  },
+  "manifest_sha256": "65281ba71215bb1196a452387138315744613ca0d6be10f4ab1cbe0a92bd8977",
+  "overall": {
+    "dependency": {
+      "correct": 160,
+      "failure_coverage": 0.6666666666666666,
+      "failures": 240,
+      "run": {
+        "f1": 0.8,
+        "false_positive_rate": 0.0,
+        "fn": 80,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "tn": 160,
+        "tp": 160
+      },
+      "runs": 400,
+      "step": {
+        "f1": 0.8,
+        "false_positive_rate": 0.0,
+        "fn": 80,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "tn": 2024,
+        "tp": 160
+      },
+      "top1": 0.6666666666666666
+    },
+    "first_error": {
+      "correct": 54,
+      "failure_coverage": 0.6666666666666666,
+      "failures": 240,
+      "run": {
+        "f1": 0.6666666666666666,
+        "false_positive_rate": 0.5,
+        "fn": 80,
+        "fp": 80,
+        "precision": 0.6666666666666666,
+        "recall": 0.6666666666666666,
+        "tn": 80,
+        "tp": 160
+      },
+      "runs": 400,
+      "step": {
+        "f1": 0.225,
+        "false_positive_rate": 0.09189723320158102,
+        "fn": 186,
+        "fp": 186,
+        "precision": 0.225,
+        "recall": 0.225,
+        "tn": 1838,
+        "tp": 54
+      },
+      "top1": 0.225
+    },
+    "last_error": {
+      "correct": 0,
+      "failure_coverage": 0.6666666666666666,
+      "failures": 240,
+      "run": {
+        "f1": 0.6666666666666666,
+        "false_positive_rate": 0.5,
+        "fn": 80,
+        "fp": 80,
+        "precision": 0.6666666666666666,
+        "recall": 0.6666666666666666,
+        "tn": 80,
+        "tp": 160
+      },
+      "runs": 400,
+      "step": {
+        "f1": 0.0,
+        "false_positive_rate": 0.11857707509881422,
+        "fn": 240,
+        "fp": 240,
+        "precision": 0.0,
+        "recall": 0.0,
+        "tn": 1784,
+        "tp": 0
+      },
+      "top1": 0.0
+    },
+    "lookup": {
+      "correct": 0,
+      "failure_coverage": 0.0,
+      "failures": 240,
+      "run": {
+        "f1": 0.0,
+        "false_positive_rate": 0.0,
+        "fn": 240,
+        "fp": 0,
+        "precision": null,
+        "recall": 0.0,
+        "tn": 160,
+        "tp": 0
+      },
+      "runs": 400,
+      "step": {
+        "f1": 0.0,
+        "false_positive_rate": 0.0,
+        "fn": 240,
+        "fp": 0,
+        "precision": null,
+        "recall": 0.0,
+        "tn": 2024,
+        "tp": 0
+      },
+      "top1": 0.0
+    },
+    "predecessor": {
+      "correct": 120,
+      "failure_coverage": 1.0,
+      "failures": 240,
+      "run": {
+        "f1": 0.75,
+        "false_positive_rate": 1.0,
+        "fn": 0,
+        "fp": 160,
+        "precision": 0.6,
+        "recall": 1.0,
+        "tn": 0,
+        "tp": 240
+      },
+      "runs": 400,
+      "step": {
+        "f1": 0.375,
+        "false_positive_rate": 0.1383399209486166,
+        "fn": 120,
+        "fp": 280,
+        "precision": 0.3,
+        "recall": 0.5,
+        "tn": 1744,
+        "tp": 120
+      },
+      "top1": 0.5
+    },
+    "rules": {
+      "correct": 0,
+      "failure_coverage": 0.0,
+      "failures": 240,
+      "run": {
+        "f1": 0.0,
+        "false_positive_rate": 0.0,
+        "fn": 240,
+        "fp": 0,
+        "precision": null,
+        "recall": 0.0,
+        "tn": 160,
+        "tp": 0
+      },
+      "runs": 400,
+      "step": {
+        "f1": 0.0,
+        "false_positive_rate": 0.0,
+        "fn": 240,
+        "fp": 0,
+        "precision": null,
+        "recall": 0.0,
+        "tn": 2024,
+        "tp": 0
+      },
+      "top1": 0.0
+    },
+    "unrecovered": {
+      "correct": 80,
+      "failure_coverage": 0.55,
+      "failures": 240,
+      "run": {
+        "f1": 0.6226415094339622,
+        "false_positive_rate": 0.325,
+        "fn": 108,
+        "fp": 52,
+        "precision": 0.717391304347826,
+        "recall": 0.55,
+        "tn": 108,
+        "tp": 132
+      },
+      "runs": 400,
+      "step": {
+        "f1": 0.37735849056603776,
+        "false_positive_rate": 0.05138339920948617,
+        "fn": 160,
+        "fp": 104,
+        "precision": 0.43478260869565216,
+        "recall": 0.3333333333333333,
+        "tn": 1920,
+        "tp": 80
+      },
+      "top1": 0.3333333333333333
+    }
+  },
+  "prediction_sha256": "13a1a130276e558a53a37417201c64c89ed08d3c78f8c40173309459051e796a",
+  "seed": 47192,
+  "workflow": {
+    "billing": {
+      "dependency": {
+        "correct": 80,
+        "failure_coverage": 0.6666666666666666,
+        "failures": 120,
+        "run": {
+          "f1": 0.8,
+          "false_positive_rate": 0.0,
+          "fn": 40,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "tn": 80,
+          "tp": 80
+        },
+        "runs": 200,
+        "step": {
+          "f1": 0.8,
+          "false_positive_rate": 0.0,
+          "fn": 40,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "tn": 1012,
+          "tp": 80
+        },
+        "top1": 0.6666666666666666
+      },
+      "first_error": {
+        "correct": 27,
+        "failure_coverage": 0.6666666666666666,
+        "failures": 120,
+        "run": {
+          "f1": 0.6666666666666666,
+          "false_positive_rate": 0.5,
+          "fn": 40,
+          "fp": 40,
+          "precision": 0.6666666666666666,
+          "recall": 0.6666666666666666,
+          "tn": 40,
+          "tp": 80
+        },
+        "runs": 200,
+        "step": {
+          "f1": 0.225,
+          "false_positive_rate": 0.09189723320158102,
+          "fn": 93,
+          "fp": 93,
+          "precision": 0.225,
+          "recall": 0.225,
+          "tn": 919,
+          "tp": 27
+        },
+        "top1": 0.225
+      },
+      "last_error": {
+        "correct": 0,
+        "failure_coverage": 0.6666666666666666,
+        "failures": 120,
+        "run": {
+          "f1": 0.6666666666666666,
+          "false_positive_rate": 0.5,
+          "fn": 40,
+          "fp": 40,
+          "precision": 0.6666666666666666,
+          "recall": 0.6666666666666666,
+          "tn": 40,
+          "tp": 80
+        },
+        "runs": 200,
+        "step": {
+          "f1": 0.0,
+          "false_positive_rate": 0.11857707509881422,
+          "fn": 120,
+          "fp": 120,
+          "precision": 0.0,
+          "recall": 0.0,
+          "tn": 892,
+          "tp": 0
+        },
+        "top1": 0.0
+      },
+      "lookup": {
+        "correct": 0,
+        "failure_coverage": 0.0,
+        "failures": 120,
+        "run": {
+          "f1": 0.0,
+          "false_positive_rate": 0.0,
+          "fn": 120,
+          "fp": 0,
+          "precision": null,
+          "recall": 0.0,
+          "tn": 80,
+          "tp": 0
+        },
+        "runs": 200,
+        "step": {
+          "f1": 0.0,
+          "false_positive_rate": 0.0,
+          "fn": 120,
+          "fp": 0,
+          "precision": null,
+          "recall": 0.0,
+          "tn": 1012,
+          "tp": 0
+        },
+        "top1": 0.0
+      },
+      "predecessor": {
+        "correct": 40,
+        "failure_coverage": 1.0,
+        "failures": 120,
+        "run": {
+          "f1": 0.75,
+          "false_positive_rate": 1.0,
+          "fn": 0,
+          "fp": 80,
+          "precision": 0.6,
+          "recall": 1.0,
+          "tn": 0,
+          "tp": 120
+        },
+        "runs": 200,
+        "step": {
+          "f1": 0.25,
+          "false_positive_rate": 0.15810276679841898,
+          "fn": 80,
+          "fp": 160,
+          "precision": 0.2,
+          "recall": 0.3333333333333333,
+          "tn": 852,
+          "tp": 40
+        },
+        "top1": 0.3333333333333333
+      },
+      "rules": {
+        "correct": 0,
+        "failure_coverage": 0.0,
+        "failures": 120,
+        "run": {
+          "f1": 0.0,
+          "false_positive_rate": 0.0,
+          "fn": 120,
+          "fp": 0,
+          "precision": null,
+          "recall": 0.0,
+          "tn": 80,
+          "tp": 0
+        },
+        "runs": 200,
+        "step": {
+          "f1": 0.0,
+          "false_positive_rate": 0.0,
+          "fn": 120,
+          "fp": 0,
+          "precision": null,
+          "recall": 0.0,
+          "tn": 1012,
+          "tp": 0
+        },
+        "top1": 0.0
+      },
+      "unrecovered": {
+        "correct": 40,
+        "failure_coverage": 0.55,
+        "failures": 120,
+        "run": {
+          "f1": 0.6226415094339622,
+          "false_positive_rate": 0.325,
+          "fn": 54,
+          "fp": 26,
+          "precision": 0.717391304347826,
+          "recall": 0.55,
+          "tn": 54,
+          "tp": 66
+        },
+        "runs": 200,
+        "step": {
+          "f1": 0.37735849056603776,
+          "false_positive_rate": 0.05138339920948617,
+          "fn": 80,
+          "fp": 52,
+          "precision": 0.43478260869565216,
+          "recall": 0.3333333333333333,
+          "tn": 960,
+          "tp": 40
+        },
+        "top1": 0.3333333333333333
+      }
+    },
+    "transfer": {
+      "dependency": {
+        "correct": 80,
+        "failure_coverage": 0.6666666666666666,
+        "failures": 120,
+        "run": {
+          "f1": 0.8,
+          "false_positive_rate": 0.0,
+          "fn": 40,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "tn": 80,
+          "tp": 80
+        },
+        "runs": 200,
+        "step": {
+          "f1": 0.8,
+          "false_positive_rate": 0.0,
+          "fn": 40,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "tn": 1012,
+          "tp": 80
+        },
+        "top1": 0.6666666666666666
+      },
+      "first_error": {
+        "correct": 27,
+        "failure_coverage": 0.6666666666666666,
+        "failures": 120,
+        "run": {
+          "f1": 0.6666666666666666,
+          "false_positive_rate": 0.5,
+          "fn": 40,
+          "fp": 40,
+          "precision": 0.6666666666666666,
+          "recall": 0.6666666666666666,
+          "tn": 40,
+          "tp": 80
+        },
+        "runs": 200,
+        "step": {
+          "f1": 0.225,
+          "false_positive_rate": 0.09189723320158102,
+          "fn": 93,
+          "fp": 93,
+          "precision": 0.225,
+          "recall": 0.225,
+          "tn": 919,
+          "tp": 27
+        },
+        "top1": 0.225
+      },
+      "last_error": {
+        "correct": 0,
+        "failure_coverage": 0.6666666666666666,
+        "failures": 120,
+        "run": {
+          "f1": 0.6666666666666666,
+          "false_positive_rate": 0.5,
+          "fn": 40,
+          "fp": 40,
+          "precision": 0.6666666666666666,
+          "recall": 0.6666666666666666,
+          "tn": 40,
+          "tp": 80
+        },
+        "runs": 200,
+        "step": {
+          "f1": 0.0,
+          "false_positive_rate": 0.11857707509881422,
+          "fn": 120,
+          "fp": 120,
+          "precision": 0.0,
+          "recall": 0.0,
+          "tn": 892,
+          "tp": 0
+        },
+        "top1": 0.0
+      },
+      "lookup": {
+        "correct": 0,
+        "failure_coverage": 0.0,
+        "failures": 120,
+        "run": {
+          "f1": 0.0,
+          "false_positive_rate": 0.0,
+          "fn": 120,
+          "fp": 0,
+          "precision": null,
+          "recall": 0.0,
+          "tn": 80,
+          "tp": 0
+        },
+        "runs": 200,
+        "step": {
+          "f1": 0.0,
+          "false_positive_rate": 0.0,
+          "fn": 120,
+          "fp": 0,
+          "precision": null,
+          "recall": 0.0,
+          "tn": 1012,
+          "tp": 0
+        },
+        "top1": 0.0
+      },
+      "predecessor": {
+        "correct": 80,
+        "failure_coverage": 1.0,
+        "failures": 120,
+        "run": {
+          "f1": 0.75,
+          "false_positive_rate": 1.0,
+          "fn": 0,
+          "fp": 80,
+          "precision": 0.6,
+          "recall": 1.0,
+          "tn": 0,
+          "tp": 120
+        },
+        "runs": 200,
+        "step": {
+          "f1": 0.5,
+          "false_positive_rate": 0.11857707509881422,
+          "fn": 40,
+          "fp": 120,
+          "precision": 0.4,
+          "recall": 0.6666666666666666,
+          "tn": 892,
+          "tp": 80
+        },
+        "top1": 0.6666666666666666
+      },
+      "rules": {
+        "correct": 0,
+        "failure_coverage": 0.0,
+        "failures": 120,
+        "run": {
+          "f1": 0.0,
+          "false_positive_rate": 0.0,
+          "fn": 120,
+          "fp": 0,
+          "precision": null,
+          "recall": 0.0,
+          "tn": 80,
+          "tp": 0
+        },
+        "runs": 200,
+        "step": {
+          "f1": 0.0,
+          "false_positive_rate": 0.0,
+          "fn": 120,
+          "fp": 0,
+          "precision": null,
+          "recall": 0.0,
+          "tn": 1012,
+          "tp": 0
+        },
+        "top1": 0.0
+      },
+      "unrecovered": {
+        "correct": 40,
+        "failure_coverage": 0.55,
+        "failures": 120,
+        "run": {
+          "f1": 0.6226415094339622,
+          "false_positive_rate": 0.325,
+          "fn": 54,
+          "fp": 26,
+          "precision": 0.717391304347826,
+          "recall": 0.55,
+          "tn": 54,
+          "tp": 66
+        },
+        "runs": 200,
+        "step": {
+          "f1": 0.37735849056603776,
+          "false_positive_rate": 0.05138339920948617,
+          "fn": 80,
+          "fp": 52,
+          "precision": 0.43478260869565216,
+          "recall": 0.3333333333333333,
+          "tn": 960,
+          "tp": 40
+        },
+        "top1": 0.3333333333333333
+      }
+    }
+  }
+}

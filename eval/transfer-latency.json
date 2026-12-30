@@ -1,0 +1,63 @@
+{
+  "environment": [
+    "3.12.12",
+    "Darwin",
+    "arm64"
+  ],
+  "traces": 400,
+  "span_range": [
+    6,
+    8
+  ],
+  "paths": {
+    "view_only": {
+      "wall": {
+        "calls": 2000,
+        "median_us": 90.8125,
+        "p95_us": 131.833,
+        "p99_us": 140.375
+      },
+      "cpu": {
+        "calls": 2000,
+        "median_us": 91.0,
+        "p95_us": 132.0,
+        "p99_us": 142.0
+      },
+      "median_peak_python_bytes": 2982.0,
+      "max_peak_python_bytes": 4150
+    },
+    "rules": {
+      "wall": {
+        "calls": 2000,
+        "median_us": 116.771,
+        "p95_us": 160.208,
+        "p99_us": 172.75
+      },
+      "cpu": {
+        "calls": 2000,
+        "median_us": 117.0,
+        "p95_us": 161.0,
+        "p99_us": 173.0
+      },
+      "median_peak_python_bytes": 9840.0,
+      "max_peak_python_bytes": 11984
+    },
+    "dependency": {
+      "wall": {
+        "calls": 2000,
+        "median_us": 133.833,
+        "p95_us": 179.458,
+        "p99_us": 193.0
+      },
+      "cpu": {
+        "calls": 2000,
+        "median_us": 134.0,
+        "p95_us": 179.0,
+        "p99_us": 192.0
+      },
+      "median_peak_python_bytes": 12020.0,
+      "max_peak_python_bytes": 14408
+    }
+  },
+  "paired_extra_wall_us_vs_rules": 16.5
+}

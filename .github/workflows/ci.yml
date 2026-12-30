@@ -16,6 +16,8 @@ jobs:
           persist-credentials: false
       - run: make up
       - run: make smoke collect-local evaluate-offline semantic-eval extended-study test check test-gate benchmark operations prepare-review validate-review
+      - name: Reproduce frozen transfer results and exercise drift detection
+        run: make transfer-eval drift-study
       - name: Show aggregate pilot counts
         if: always() && hashFiles('.local/gate-summary.md') != ''
         run: cat .local/gate-summary.md >> "$GITHUB_STEP_SUMMARY"

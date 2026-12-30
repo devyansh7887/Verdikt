@@ -170,6 +170,46 @@ def _bin(r: Row) -> str:
     return "no_failure" if state == "no_failure" else "unknown"
 
 
+def drift_windows(ordered: list[Row], threshold: float = 0.2) -> Row:
+    """Compute PSI on one ordered stream. Only drift() selects report cohorts."""
+    bins = [_bin(r) for r in ordered]
+    base = [bins[:200].count(k) for k in BINS]
+    current: list[int] = []
+    contributions: list[float] = []
+    warning = False
+    high = low = 0
+    history = []
+    for end in range(300, len(bins) + 1, 25):
+        current = [bins[end - 100 : end].count(k) for k in BINS]
+        a = [(n + 0.5) / (200 + len(BINS) * 0.5) for n in base]
+        b = [(n + 0.5) / (100 + len(BINS) * 0.5) for n in current]
+        contributions = [
+            (q - p) * math.log(q / p) for p, q in zip(a, b, strict=True)
+        ]
+        index = sum(contributions)
+        high = high + 1 if index > threshold else 0
+        low = low + 1 if index <= threshold else 0
+        if high >= 2:
+            warning = True
+        if low >= 2:
+            warning = False
+        history.append({"end": end, "psi": index, "warning": warning})
+    return {
+        "runs": len(bins),
+        "bins": list(BINS),
+        "baseline": base if len(bins) >= 200 else [],
+        "current": current,
+        "contributions": contributions,
+        "windows": history,
+        "psi": sum(contributions) if contributions else None,
+        "status": "insufficient_history"
+        if not history
+        else "warning"
+        if warning
+        else "stable",
+    }
+
+
 def drift(rows: list[Row], threshold: float = 0.2) -> Row:
     by_group: dict[tuple, list[Row]] = defaultdict(list)
     for r in rows:
@@ -191,46 +231,13 @@ def drift(rows: list[Row], threshold: float = 0.2) -> Row:
         ordered = sorted(
             group, key=lambda r: (r.get("finished_at") or "", r["trace_id"])
         )
-        bins = [_bin(r) for r in ordered]
-        base = [bins[:200].count(k) for k in BINS]
-        current: list[int] = []
-        contributions: list[float] = []
-        warning = False
-        high = low = 0
-        history = []
-        for end in range(300, len(bins) + 1, 25):
-            current = [bins[end - 100 : end].count(k) for k in BINS]
-            a = [(n + 0.5) / (200 + len(BINS) * 0.5) for n in base]
-            b = [(n + 0.5) / (100 + len(BINS) * 0.5) for n in current]
-            contributions = [
-                (q - p) * math.log(q / p) for p, q in zip(a, b, strict=True)
-            ]
-            index = sum(contributions)
-            high = high + 1 if index > threshold else 0
-            low = low + 1 if index <= threshold else 0
-            if high >= 2:
-                warning = True
-            if low >= 2:
-                warning = False
-            history.append({"end": end, "psi": index, "warning": warning})
         groups.append(
             {
                 "service": service,
                 "stratum": stratum,
                 "capture_profile": profile,
                 "evaluator_id": evaluator,
-                "runs": len(bins),
-                "bins": list(BINS),
-                "baseline": base if len(bins) >= 200 else [],
-                "current": current,
-                "contributions": contributions,
-                "windows": history,
-                "psi": sum(contributions) if contributions else None,
-                "status": "insufficient_history"
-                if not history
-                else "warning"
-                if warning
-                else "stable",
+                **drift_windows(ordered, threshold),
             }
         )
     statuses = {g["status"] for g in groups}

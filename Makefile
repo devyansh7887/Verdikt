@@ -29,8 +29,8 @@ test-rules:
 test:
 	.venv/bin/pytest -qs backend/tests
 check:
-	.venv/bin/ruff check backend sdk_examples tools/smoke.py tools/verify.py tools/review_e2e.py tools/judge_smoke.py tools/offline_judge.py tools/evaluate.py tools/benchmark.py tools/demo_data.py tools/serve_demo.py tools/restore_check.py tools/operations.py tools/prepare_review.py tools/gate_summary.py tools/developer_pilot.py tools/validate_review.py tools/semantic_eval.py tools/replay_release.py
-	.venv/bin/mypy --ignore-missing-imports --explicit-package-bases backend/app backend/tests sdk_examples tools/smoke.py tools/verify.py tools/review_e2e.py tools/judge_smoke.py tools/offline_judge.py tools/evaluate.py tools/benchmark.py tools/demo_data.py tools/serve_demo.py tools/restore_check.py tools/operations.py tools/prepare_review.py tools/gate_summary.py tools/developer_pilot.py tools/validate_review.py tools/semantic_eval.py tools/replay_release.py
+	.venv/bin/ruff check backend sdk_examples tools/smoke.py tools/verify.py tools/review_e2e.py tools/judge_smoke.py tools/offline_judge.py tools/evaluate.py tools/benchmark.py tools/demo_data.py tools/serve_demo.py tools/restore_check.py tools/operations.py tools/prepare_review.py tools/gate_summary.py tools/developer_pilot.py tools/validate_review.py tools/semantic_eval.py tools/replay_release.py tools/drift_study.py tools/transfer_eval.py tools/transfer_capture.py
+	.venv/bin/mypy --ignore-missing-imports --explicit-package-bases backend/app backend/tests sdk_examples tools/smoke.py tools/verify.py tools/review_e2e.py tools/judge_smoke.py tools/offline_judge.py tools/evaluate.py tools/benchmark.py tools/demo_data.py tools/serve_demo.py tools/restore_check.py tools/operations.py tools/prepare_review.py tools/gate_summary.py tools/developer_pilot.py tools/validate_review.py tools/semantic_eval.py tools/replay_release.py tools/drift_study.py tools/transfer_eval.py tools/transfer_capture.py
 	.local/node/bin/npm --prefix frontend run build
 e2e:
 	cd frontend && npm run e2e
@@ -99,3 +99,15 @@ semantic-eval:
 	.venv/bin/python tools/semantic_eval.py
 extended-study:
 	.venv/bin/python -m sdk_examples.extended
+
+.PHONY: transfer-eval drift-study test-alfred
+transfer-eval:
+	.venv/bin/python -m tools.transfer_eval --check --timing
+	.venv/bin/python -m tools.transfer_capture
+drift-study:
+	@mkdir -p .local/transfer
+	.venv/bin/python -m tools.drift_study > .local/transfer/drift.json
+	@cat .local/transfer/drift.json
+test-alfred:
+	@test -n "$$ALFRED_REPO" && test -n "$$JAVA_HOME" || { echo 'Set ALFRED_REPO and JAVA_HOME (JDK 21). See eval/alfred.md.'; exit 2; }
+	.venv/bin/pytest -q backend/tests/test_alfred.py

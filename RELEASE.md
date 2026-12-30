@@ -2,6 +2,10 @@
 
 **[Try the public replay](https://verdikkt.vercel.app/)** or run the full evaluator locally. The paired test answers whether a change improved these lookup tasks. It cannot establish whether a judge finds the first consequential mistake or whether a developer diagnoses it faster.
 
+## Unfamiliar workflows
+
+The [transfer experiment](eval/transfer.md) separately measures exact fault localisation on 400 simulated runs. The [drift stress test](eval/drift-study.md) and [external Java integration](eval/alfred.md) use separate inputs. None contribute to the paired lookup study or human accuracy estimates.
+
 ## Reproduce the decision
 
 Follow the [native setup and test commands](README.md). The experiment source is commit 5e87c50, sdk_examples/collect.py SHA-256 `d4dbf9e6e3fc3cbfe94354a1a7e69070c1e6dae2ff1b9e1366c4edf16040e22a`. Keep .local/*.json, the corresponding digest files and RECEIPT_KEY private. The collector checks a frozen manifest before resuming. Fresh installations generate their own IDs and keys.

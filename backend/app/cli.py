@@ -8,7 +8,15 @@ from . import metrics
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="verdikt")
+    args_in = sys.argv[1:] if argv is None else argv
+    if args_in[:1] == ["diagnose"]:
+        from . import diagnose
+
+        return diagnose.main(args_in[1:])
+    parser = argparse.ArgumentParser(
+        prog="verdikt",
+        epilog="For offline OTLP comparison, run verdikt diagnose --help.",
+    )
     parser.add_argument("action", choices=("compare", "report"))
     parser.add_argument("--base", default="v1")
     parser.add_argument("--candidate", default="v2")
