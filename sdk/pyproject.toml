@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "verdikt-sdk"
-version = "0.1.0"
-description = "Local OTLP JSON recorder for Python agents"
+version = "0.2.0"
+description = "OTLP JSON recorder for Python agents with optional hosted metadata delivery"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = []

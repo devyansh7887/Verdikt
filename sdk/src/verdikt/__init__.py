@@ -1,7 +1,8 @@
-"""Local OTLP JSON, with no runtime dependency or network exporter."""
+"""Local OTLP JSON with optional metadata-only delivery."""
 
 from __future__ import annotations
 
+import asyncio
 import inspect
 import json
 import os
@@ -189,7 +190,7 @@ def _arithmetic(name: str, args: Row, output: Any) -> list[Row]:
     ]
 
 
-def _save(run: _Run, output: str | Path) -> None:
+def _save(run: _Run, output: str | Path) -> bytes:
     # A partial dependency graph can suggest the wrong culprit.
     if run.overflow or any("endTimeUnixNano" not in s for s in run.spans):
         raise ValueError("Incomplete run")
@@ -215,6 +216,7 @@ def _save(run: _Run, output: str | Path) -> None:
             os.replace(tmp.name, target)
         finally:
             Path(tmp.name).unlink(missing_ok=True)
+    return data
 
 
 @contextmanager
@@ -225,6 +227,7 @@ def _record(
     kwargs: Row,
     config: tuple[str | Path, bool, str | None, str | None] | None,
     depends_on: tuple[str, ...],
+    pending: list[bytes],
 ) -> Iterator[list[Any]]:
     parent = None if config else _current.get()
     attrs: list[Row] = []
@@ -322,7 +325,7 @@ def _record(
                 )
                 if revision or (sha and _matches_checkout(run, sha)):
                     attrs.append(_attr("vcs.ref.head.revision", revision or sha or ""))
-                _save(run, config[0])
+                pending.append(_save(run, config[0]))
             elif run.synthetic and result:
                 bound = inspect.signature(fn).bind(*args, **kwargs)
                 attrs.extend(_arithmetic(name, bound.arguments, result[0]))
@@ -338,10 +341,31 @@ def _record(
                 pass
 
 
+def _attempt(data: bytes) -> None:
+    from .delivery import DeliveryError, upload_trace
+
+    try:
+        upload_trace(data)
+    except DeliveryError as exc:
+        _warn(str(exc))
+
+
+def _warn(reason: str) -> None:
+    try:
+        warnings.warn(
+            "Verdikt upload failed. " + reason + " Local trace preserved.",
+            RuntimeWarning,
+            stacklevel=3,
+        )
+    except Exception:  # noqa: BLE001 - warning filters must not affect the application
+        return
+
+
 def _decorator(
     name: str,
     config: tuple[str | Path, bool, str | None, str | None] | None,
     depends_on: tuple[str, ...],
+    upload: bool = False,
 ) -> Callable[[F], F]:
     _label(name)
 
@@ -352,17 +376,37 @@ def _decorator(
 
             @wraps(fn)
             async def async_call(*args: Any, **kwargs: Any) -> Any:
-                with _record(fn, name, args, kwargs, config, depends_on) as result:
-                    result.append(await fn(*args, **kwargs))
-                    return result[0]
+                pending: list[bytes] = []
+                try:
+                    with _record(
+                        fn, name, args, kwargs, config, depends_on, pending
+                    ) as result:
+                        result.append(await fn(*args, **kwargs))
+                        return result[0]
+                finally:
+                    if upload and pending:
+                        try:
+                            await asyncio.to_thread(_attempt, pending[0])
+                        except Exception:  # noqa: BLE001 - executor may be shutting down
+                            _warn("Upload unavailable.")
 
             return cast(F, async_call)
 
         @wraps(fn)
         def call(*args: Any, **kwargs: Any) -> Any:
-            with _record(fn, name, args, kwargs, config, depends_on) as result:
-                result.append(fn(*args, **kwargs))
-                return result[0]
+            pending: list[bytes] = []
+            try:
+                with _record(
+                    fn, name, args, kwargs, config, depends_on, pending
+                ) as result:
+                    result.append(fn(*args, **kwargs))
+                    return result[0]
+            finally:
+                if upload and pending:
+                    try:
+                        _attempt(pending[0])
+                    except Exception:  # noqa: BLE001 - preserve the application result
+                        _warn("Upload unavailable.")
 
         return cast(F, call)
 
@@ -376,6 +420,7 @@ def trace_agent(
     repository: str | None = None,
     revision: str | None = None,
     synthetic: bool = False,
+    upload: bool = False,
 ) -> Callable[[F], F]:
     """Write one trace after each invocation. Use {trace_id} in output for history."""
     if repository is not None and not _safe_repository(repository):
@@ -384,7 +429,9 @@ def trace_agent(
         raise ValueError("Expected a full lowercase Git SHA")
     if type(synthetic) is not bool:
         raise ValueError("synthetic must be boolean")
-    return _decorator(project, (output, synthetic, repository, revision), ())
+    if type(upload) is not bool:
+        raise ValueError("upload must be boolean")
+    return _decorator(project, (output, synthetic, repository, revision), (), upload)
 
 
 def trace_tool(*, name: str, depends_on: tuple[str, ...] = ()) -> Callable[[F], F]:
