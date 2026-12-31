@@ -1,0 +1,35 @@
+name: Record a Verdikt trace
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  example:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      JUDGE_MODE: "off"
+      VERDIKT_PAID_APPROVAL: "false"
+      ALLOW_EXTERNAL_CONTENT: "false"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: sdk
+      - name: Run a deliberate lookup failure locally
+        run: |
+          PYTHONPATH=sdk/src python3 sdk/starter.py
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          body = json.loads(Path("verdikt-trace.json").read_text())
+          spans = body["resourceSpans"][0]["scopeSpans"][0]["spans"]
+          assert [s["name"] for s in spans] == ["catalogue-agent", "submit", "lookup"]
+          assert all(s["status"]["code"] == 2 for s in spans)
+          assert not any("tool.call." in a["key"] for s in spans for a in s["attributes"])
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verdikt-example
+          path: verdikt-trace.json
+          if-no-files-found: error
+          retention-days: 1
