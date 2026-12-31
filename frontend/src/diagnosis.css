@@ -87,3 +87,21 @@
     gap: 6px;
   }
 }
+
+.contract-result {
+  margin-bottom: 20px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.contract-result p {
+  color: var(--soft);
+  margin: 6px 0;
+  line-height: 1.6;
+}
+.contract-result .sectionTitle {
+  flex-wrap: wrap;
+}
+.contract-result .chip {
+  max-width: 100%;
+  white-space: normal;
+}

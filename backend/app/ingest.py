@@ -81,10 +81,23 @@ FIELDS = {
 }
 
 
+class DuplicateKey(ValueError):
+    """A last-write-wins parse would change the evidence."""
+
+
+def _unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise DuplicateKey
+    return result
+
+
 def clean(x: Any, d: int = 0) -> Any:
     if d > 16:
         raise ValueError
     if isinstance(x, dict):
+        if any("\0" in key for key in x):
+            return "[redacted]"
         if str(x.get("role", "")).lower() == "analysis" or str(
             x.get("type", "")
         ).lower() in ("reasoning", "thinking", "analysis"):
@@ -99,12 +112,17 @@ def clean(x: Any, d: int = 0) -> Any:
     if isinstance(x, str):
         if x.lstrip().startswith(("{", "[")):
             try:
-                obj = json.loads(x)
+                obj = json.loads(x, object_pairs_hook=_unique)
+            except DuplicateKey:
+                return "[redacted]"
             except ValueError:
                 pass
             else:
+                parsed = clean(obj, d + 1)
+                if parsed == "[redacted]":
+                    return parsed
                 return json.dumps(
-                    clean(obj, d + 1),
+                    parsed,
                     ensure_ascii=False,
                     sort_keys=True,
                     allow_nan=False,
@@ -124,7 +142,12 @@ def value(v: Any, d: int = 0) -> Any:
     if k == "array_value":
         return [value(a, d + 1) for a in v.array_value.values]
     if k == "kvlist_value":
-        return {a.key: value(a.value, d + 1) for a in v.kvlist_value.values}
+        try:
+            return _unique(
+                [(a.key, value(a.value, d + 1)) for a in v.kvlist_value.values]
+            )
+        except DuplicateKey:
+            return "[redacted]"
     if k in ("string_value", "bool_value", "double_value", "int_value"):
         return getattr(v, k)
     return None
@@ -208,6 +231,9 @@ def normalize(s: Any, resource: Any, scope: str, capture: bool) -> dict:
         key = FIELDS.get(attr.key)
         if not key or (key in ("input", "output", "task") and not capture):
             continue
+        if key in ("input", "output", "task", "tool") and key in row:
+            row[key] = "[redacted]"
+            continue
         v = value(attr.value)
         if v is None:
             continue
@@ -254,7 +280,7 @@ def decode(raw: bytes, mime: str, capture: bool = False) -> tuple[list[dict], in
     req = Request()
     groups: list[tuple[Any, Any, Any]] = []
     if mime == JSON:
-        data = json.loads(raw)
+        data = json.loads(raw, object_pairs_hook=_unique)
         if not isinstance(data, dict) or (data and "resourceSpans" not in data):
             raise ValueError
         if not isinstance(data.get("resourceSpans", []), list):

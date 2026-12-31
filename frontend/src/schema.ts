@@ -352,6 +352,19 @@ export interface components {
             /** Quote */
             quote: string;
         };
+        /** ContractCheck */
+        ContractCheck: {
+            /** Version */
+            version: string;
+            /** Checked */
+            checked: number;
+            /** State */
+            state: string;
+            /** Reason */
+            reason: string | null;
+            /** Candidate Id */
+            candidate_id: string | null;
+        };
         /** Detail */
         Detail: {
             /** Trace Id */
@@ -384,6 +397,7 @@ export interface components {
             job_state: string;
             /** Review State */
             review_state?: string | null;
+            contract_check: components["schemas"]["ContractCheck"];
             /** Spans */
             spans: {
                 [key: string]: unknown;

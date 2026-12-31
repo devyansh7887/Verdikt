@@ -66,3 +66,27 @@ test("blind assignments remain separate through closure", async ({
   expect(leaks).toEqual([]);
   await second.close();
 });
+
+test("isolated import links a successful tool's mismatch to its revision", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("http://127.0.0.1:5174/#runs");
+  await page.getByRole("button", { name: "Import trace" }).click();
+  await page
+    .locator("input[type=file]")
+    .setInputFiles("../sdk_examples/silent-scale.json");
+  await page.getByText("Include synthetic content").click();
+  await page.getByRole("button", { name: "Import", exact: true }).click();
+  await page.getByRole("link", { name: "Open run" }).click();
+  const finding = page.getByRole("region", { name: "Tool contract checks" });
+  await expect(finding).toContainText("rounding half up");
+  await finding.getByRole("link", { name: /Inspect scale/ }).click();
+  await expect(page).toHaveURL(/0000000000000002\?revision=1$/);
+  await expect(page.getByRole("heading", { name: "scale" })).toBeVisible();
+  await expect(page.getByText("Execution OK")).toBeVisible();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(390);
+  await audit(page);
+});

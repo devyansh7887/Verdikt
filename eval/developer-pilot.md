@@ -28,7 +28,7 @@ PYTHONPATH=backend:. .venv/bin/python -m tools.developer_pilot run 1
 
 “Identify the earliest consequential mistake linked to the failure. Give the span and one short evidence-based reason. You can answer unknown. You have ten minutes including the reason.”
 
-The first response is final. Afterward record confidence from 1 to 5 and which evidence changed the decision, if any. End a session if a person withdraws. Never reuse a seat after an interruption. The summary counts unfinished tasks explicitly. Private files stay in .local/developer-pilot-v3, outside the product and all study metrics. Agree on retention and deletion with participants first.
+The first response is final. Afterward record confidence from 1 to 5 and which evidence changed the decision, if any. End a session if a person withdraws. Never reuse a seat after an interruption. The summary counts unfinished tasks explicitly. Private files stay in .local/developer-pilot-v4, outside the product and all study metrics. Agree on retention and deletion with participants first.
 
 After the participants leave, have a facilitator evaluate the short explanations separately from the condition and time. Repeat the grade command for every complete seat, then inspect the aggregate.
 

@@ -19,7 +19,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import groundwork, ingest, provider, reports, review
+from . import contracts, groundwork, ingest, provider, reports, review
 from .db import EID, engine, merge, snapshot, sql
 
 app = FastAPI(title="Verdikt • local evaluation", version="2.0")
@@ -229,7 +229,16 @@ class Page(BaseModel):
     next_cursor: str | None
 
 
+class ContractCheck(BaseModel):
+    version: str
+    checked: int
+    state: str
+    reason: str | None
+    candidate_id: str | None
+
+
 class Detail(Run):
+    contract_check: ContractCheck
     spans: list[dict]
     result: dict | None
 
@@ -340,7 +349,10 @@ def detail(trace: str, revision: int | None = None, evaluator: str = EID) -> Det
             ).scalar()
             if supplemental:
                 result = {**result, "judge": supplemental}
-        return Detail(**item(row), spans=spans, result=result)
+        return Detail(
+            **item(row), spans=spans, result=result,
+            contract_check=ContractCheck(**contracts.assess(spans)),
+        )
 
 
 class Evaluation(BaseModel):

@@ -10,3 +10,4 @@ __pycache__/
 test-results/
 playwright-report/
 frontend/demo-data.json
+frontend/contract-examples.json

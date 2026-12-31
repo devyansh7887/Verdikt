@@ -2,7 +2,7 @@
 
 **Find the first action that explains a failed agent run.** A tool can return success while editing the wrong file. Verdikt follows dependencies back from the submitted result, shows the evidence for a candidate mistake and explains when the trace cannot support a diagnosis.
 
-[Explore the trace library](https://verdikkt.vercel.app/) · [Failure localisation](eval/transfer.md) · [Study and limitations](RELEASE.md) · [Evaluation protocol](EVALUATION.md) · [Trace contract](SPEC.md)
+[Explore the trace library](https://verdikkt.vercel.app/) · [Silent failure results](eval/semantic-transfer.md) · [Study and limitations](RELEASE.md) · [Evaluation protocol](EVALUATION.md) · [Trace contract](SPEC.md)
 
 ![Verdikt’s public trace library with six synthetic examples](docs/library.png)
 
@@ -17,7 +17,20 @@ The public demo replays six synthetic traces in your browser. **Study** shows a 
 
 ![The suspected edit and recovered read with pinned evidence](docs/verdikt.png)
 
-## Failure localisation on unfamiliar workflows
+## When the tool succeeds but the answer is wrong
+
+**Verdikt located 432/576 silent failures (75%) and raised 0/288 false alarms** on three new synthetic workflows. Run precision was 1.00, recall 0.75 and F1 0.857. Checking one predecoded trace took 0.209 ms at p95 on the first run and 0.353 ms during concurrent browser testing, with zero model calls. The strongest location baseline found 96/576 and flagged every successful run.
+
+The new checker recomputes an operation from its declared inputs and follows dependencies to the submission. Try **Silent failures → Rounding** in the [demo](https://verdikkt.vercel.app/). Switch between the observed and corrected results. Both calls report success. After setup, inspect a local example with the CLI.
+
+```sh
+bin/verdikt diagnose sdk_examples/silent-scale.json --synthetic
+make contract-eval
+```
+
+The [full comparison](eval/semantic-transfer.md) includes seven baselines, step scores and paired intervals. **The 80% location goal remains open.** Three of four faults per family used known operations. The other 144 required a supplier register, radio schedule or clock calibration absent from the trace. This design measures contract coverage on scripted workflows. It cannot predict production accuracy. The local workspace shows these experimental findings separately from stored attribution.
+
+### Earlier route and invoice study
 
 The default rules abstained on both new workflows. A separate experimental CLI method follows dependencies, excludes recoveries and compares fields passed between tools. On **400 simulated route and invoice runs**, it identified **160/240 injected failures (66.7%)** with synthetic inputs and outputs, versus **54/240 (22.5%)** for first error and **120/240 (50%)** for the step before submission. Metadata alone yielded 80/240. No paid inference was used.
 
@@ -25,7 +38,9 @@ The experimental method raised **0/160 false alarms** on these controls. It miss
 
 - [Seven methods, precision, recall, uncertainty and overhead](eval/transfer.md) detail the 0.800 run F1 and 0.179 ms p95 diagnosis time on short, predecoded traces.
 - [Controlled drift](eval/drift-study.md) detected 196/196 strong shifts and 80/196 mild shifts. Six of 196 matched stationary streams raised false alarms.
-- [Alfred Desktop integration](eval/alfred.md) exercised Java decisions through OTLP, FastAPI, PostgreSQL and a worker. All methods missed an omitted reservation.
+- [Alfred Desktop integration](eval/alfred.md) exercised Java decisions through OTLP, FastAPI, PostgreSQL and a worker. The original methods missed an omitted reservation.
+- [Opt-in adapters](eval/contract-adapters.md) subsequently caught that omission and 80/80 known routing and tax faults. These examples informed the fixes and are excluded from the fresh score.
+- [Targeted drift monitoring](eval/drift-followup.md) caught 302/485 mild shifts versus 182/485 for PSI on matched fresh streams. The targeted monitor took 25 more arrivals at the median among detected shifts. It remains experimental.
 
 After setup, reproduce the study and try the opt-in comparison locally.
 
@@ -66,7 +81,7 @@ bin/verdikt diagnose fixtures/wrong-target.json --synthetic
 
 **What remains unknown.** We received no paired votes, adjudicated labels, per-metric denominators, confusion counts, individual timings or participant comments. We cannot recompute κ, precision, recall, F1, the time reduction or confidence intervals, rank usability complaints, or compare Verdikt with first-error, last-error and rule baselines on human labels. F1 alone cannot determine precision and recall.
 
-The [timing protocol](eval/developer-pilot.md) uses just two synthetic cases. Eight people completing two tasks each would give eight paired observations. The report cannot establish performance on production traces, validate this redesigned interface or measure a live model. The new interface has a separate v3 timing folder. Keep results from each version separate.
+The [timing protocol](eval/developer-pilot.md) uses just two synthetic cases. Eight people completing two tasks each would give eight paired observations. The report cannot establish performance on production traces, validate this redesigned interface or measure a live model. The new interface has a separate v4 timing folder. Keep results from each version separate.
 
 ## How the system works
 

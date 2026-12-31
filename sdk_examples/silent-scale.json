@@ -1,0 +1,149 @@
+{
+  "resourceSpans": [
+    {
+      "scopeSpans": [
+        {
+          "spans": [
+            {
+              "traceId": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "spanId": "0000000000000001",
+              "name": "agent",
+              "kind": 1,
+              "startTimeUnixNano": "1801000000001000000",
+              "endTimeUnixNano": "1801000000009000000",
+              "attributes": [
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "invoke_agent"
+                  }
+                },
+                {
+                  "key": "verdikt.task",
+                  "value": {
+                    "stringValue": "Scale a sample by three halves, rounding half up."
+                  }
+                },
+                {
+                  "key": "verdikt.agent_version",
+                  "value": {
+                    "stringValue": "fixture-v1"
+                  }
+                },
+                {
+                  "key": "verdikt.task_id",
+                  "value": {
+                    "stringValue": "silent-scale"
+                  }
+                },
+                {
+                  "key": "verdikt.outcome",
+                  "value": {
+                    "stringValue": "fail"
+                  }
+                },
+                {
+                  "key": "verdikt.dataset_version",
+                  "value": {
+                    "stringValue": "synthetic-contract-v1"
+                  }
+                }
+              ],
+              "status": {
+                "code": 1
+              }
+            },
+            {
+              "traceId": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "spanId": "0000000000000002",
+              "name": "scale",
+              "kind": 1,
+              "startTimeUnixNano": "1801000000002000000",
+              "endTimeUnixNano": "1801000000003000000",
+              "attributes": [
+                {
+                  "key": "gen_ai.tool.call.arguments",
+                  "value": {
+                    "stringValue": "{\"value\":35,\"numerator\":3,\"denominator\":2}"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.call.result",
+                  "value": {
+                    "stringValue": "{\"value\":52}"
+                  }
+                },
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "execute_tool"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.name",
+                  "value": {
+                    "stringValue": "scale"
+                  }
+                }
+              ],
+              "status": {
+                "code": 1
+              },
+              "parentSpanId": "0000000000000001"
+            },
+            {
+              "traceId": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "spanId": "0000000000000003",
+              "name": "submit",
+              "kind": 1,
+              "startTimeUnixNano": "1801000000003000000",
+              "endTimeUnixNano": "1801000000004000000",
+              "attributes": [
+                {
+                  "key": "verdikt.depends_on",
+                  "value": {
+                    "arrayValue": {
+                      "values": [
+                        {
+                          "stringValue": "0000000000000002"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.call.arguments",
+                  "value": {
+                    "stringValue": "{\"value\":52}"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.call.result",
+                  "value": {
+                    "stringValue": "received"
+                  }
+                },
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "execute_tool"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.name",
+                  "value": {
+                    "stringValue": "submit"
+                  }
+                }
+              ],
+              "status": {
+                "code": 1
+              },
+              "parentSpanId": "0000000000000001"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

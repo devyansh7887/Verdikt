@@ -206,3 +206,24 @@ All exited 0. Four Alfred tests also ran within the 241 backend passes. One upst
 ## Silent failure evaluation — acceptance before measurement
 
 For an investigator following a successful tool call with an incorrect result, compare an explicit contract check with all seven frozen predictors. Use a separate engineer to design three workflow templates hidden from the detector author until the predictor freeze. Both sides know the tool vocabulary, JSON shapes and noise protocol. Predeclare seed 713409 and 48 families per workflow, each with two passing controls and four silent failed interventions (including one deliberately unsupported fault). Keep every case in the denominator. Report exact action, detection, false alarms, coverage, step scores, paired family intervals and latency. Verify the independently computed outputs, clean twins and label isolation. Report known schema dependence and any shortfall against 80% top-1, .80 F1, 5% false alarms. Recheck earlier failures and Alfred separately as development examples. Freeze the existing studies. Test monitor improvements on new streams, keep judge off, provide local diagnostics and an accessible public demonstration, run CI on the pushed tip and verify both production URLs.
+
+Post-freeze UI acceptance. Add a separate read-only contract finding to authenticated run details. Preserve stored rule decisions, original study hashes, blinded review and trial isolation. Distinguish a local mismatch from causal attribution. Verify an actual synthetic import with a successful tool call, link to the exact revision and check mobile layout. Use only authored examples on Vercel.
+
+Ingestion review acceptance. A duplicate object key, repeated tool payload attribute or duplicate OTLP map key must never supply a contract candidate or a clean result. Test both orders through the actual decoder, preserve safe metadata, and reject duplicate keys in the outer JSON envelope. Check the original scorecard after the change.
+
+### Silent failure results and release checks
+
+The [fresh evaluation](eval/semantic-transfer.md) scored 432/576 exact with zero false alarms on 288 successful controls. All 144 hidden-policy faults were missed. Each family contributed three supported faults and one unsupported fault. F1 was .857 and first local p95 was .209 ms. The 80% localisation goal remains unmet. [Known regressions](eval/contract-adapters.md) recovered the original 80 selection and tax errors and the omitted Alfred reservation with explicit adapters. These are separate from fresh evidence. [Monitoring](eval/drift-followup.md) detected 302/485 mild shifts versus 182/485, with a 25-arrival delay penalty. Neither experimental method changes stored production decisions.
+
+The authenticated detail view and CLI recompute an optional tool finding. The public static replay contains only authored examples and aggregate study data. New imports redact ambiguous payloads before checking them. Earlier traces may already have lost duplicate keys. Original studies and prior timing protocols remain separate. The v4 rehearsal has no participants.
+
+From the repository root, use the offline environment, JDK and pinned sibling paths in the preceding reproduction block.
+
+```sh
+make test-alfred test check test-gate validate-review verify transfer-eval drift-study contract-eval drift-followup operations
+make e2e review-e2e demo-test
+PYTHONPATH=backend:. .venv/bin/python -m sdk_examples.contract_adapters --alfred
+bin/verdikt diagnose sdk_examples/silent-scale.json --synthetic
+```
+
+Local checks exited 0. 283 backend passes include the four Alfred tests. Ruff passed, mypy checked 78 files, TypeScript and the production build passed, and all 13 gate tests passed. The Starlette TestClient deprecation warning remains. The earlier transfer and fresh scorecards reproduced. Operations recorded zero provider attempts. The archive check inspected 50 runs. The review rehearsal rolled back after validating 80 assignments. The synthetic CLI reported span 0002. Browser suites passed 13 explorer tests, two isolated database tests and 17 public replay tests. External sibling integrations require local checkouts and are outside hosted CI. Next evidence gate is an independently chosen application with versioned policy data and blinded adjudication.

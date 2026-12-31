@@ -57,6 +57,7 @@ export interface Verdict {
   path: string[];
 }
 export interface Detail extends Run {
+  contract_check?: components["schemas"]["ContractCheck"];
   spans: Span[];
   result?: {
     attribution_state: string;

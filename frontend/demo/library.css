@@ -264,3 +264,108 @@
     font-size: 12px;
   }
 }
+
+.contract-demo {
+  margin-top: clamp(36px, 5vw, 58px);
+}
+.contract-demo p {
+  color: var(--soft);
+  font:
+    14px/1.6 "Inter Variable",
+    sans-serif;
+}
+.contract-demo > p {
+  margin: 0 0 17px;
+}
+.contract-examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 8px;
+  border-bottom: 1px solid var(--edge);
+}
+.contract-examples button {
+  color: var(--soft);
+  font: 550 13px/1.4 var(--mono);
+  min-height: 38px;
+  padding: 6px 13px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  gap: 10px;
+  text-align: left;
+}
+.contract-examples button span {
+  font-size: 11px;
+}
+.contract-examples button:hover {
+  color: var(--text);
+  background: var(--base);
+}
+.contract-examples button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--pale);
+}
+.contract-body {
+  padding: clamp(14px, 2vw, 26px);
+}
+.contract-actions,
+.contract-line,
+.contract-line > span {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+.contract-line,
+.contract-actions {
+  justify-content: space-between;
+  gap: 12px;
+}
+.contract-line code {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.contract-line code span {
+  color: var(--accent);
+}
+.contract-line code b {
+  color: var(--violet);
+}
+.contract-demo dl {
+  padding: 16px;
+  border-radius: 6px;
+  background: var(--base);
+  grid-template-columns: 11ch minmax(0, 1fr);
+  row-gap: 12px;
+}
+.contract-demo dd {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.contract-actions {
+  border-top: 1px dashed var(--edge);
+  padding-top: 16px;
+  margin-top: 16px;
+}
+.contract-actions button,
+.contract-actions a {
+  min-height: 38px;
+}
+@media (max-width: 590px) {
+  .contract-examples {
+    flex-direction: column;
+  }
+  .contract-demo dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3px;
+    padding: 12px;
+  }
+  .contract-demo dt:not(:first-child) {
+    margin-top: 8px;
+  }
+  .contract-actions {
+    gap: 4px;
+  }
+}

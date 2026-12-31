@@ -631,6 +631,47 @@ export function Workspace({
           {tools}
         </div>
       )}
+      {!trial && run.contract_check && run.contract_check.checked > 0 && (
+        <section
+          className="panel contract-result"
+          aria-label="Tool contract checks"
+        >
+          <div className="sectionTitle">
+            <ScanSearch /> Tool contract checks
+            <small>{run.contract_check.checked} checked</small>
+          </div>
+          <div className="pad">
+            <strong
+              className={run.contract_check.candidate_id ? "red" : "gold"}
+            >
+              {run.contract_check.reason ??
+                (run.contract_check.state === "ambiguous"
+                  ? "Multiple independent violations. No single step can be selected."
+                  : "No mismatch found in the operations checked.")}
+            </strong>
+            <p>
+              Experimental · Only declared tool formats are checked. A mismatch
+              alone cannot establish the cause of a failed run.
+            </p>
+            {run.contract_check.candidate_id && (
+              <a
+                className="chip"
+                href={runLink(run, run.contract_check.candidate_id)}
+                onClick={() => toggle(false)}
+              >
+                Inspect{" "}
+                {
+                  run.spans.find(
+                    (s) => s.span_id === run.contract_check?.candidate_id,
+                  )?.name
+                }{" "}
+                · {run.contract_check.candidate_id.slice(-4)}
+                <ArrowUpRight />
+              </a>
+            )}
+          </div>
+        </section>
+      )}
       <div className="toggle mobile">
         <button aria-pressed={steps} onClick={() => toggle(true)}>
           Steps

@@ -1,13 +1,19 @@
+import { useState } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
+  ArrowLeftRight,
   ChevronRight,
+  CircleCheck,
+  CircleX,
+  FileDiff,
   FileCode2,
   FolderOpen,
   GitBranch,
   Terminal,
 } from "lucide-react";
 import { runLink, title, type Detail } from "../src/data";
+import examples from "../contract-examples.json?raw";
 import "./library.css";
 
 const missions: Record<string, string> = {
@@ -24,6 +30,111 @@ const missions: Record<string, string> = {
   "synthetic-6":
     "The agent ran out of retries. Find the step that blocked delivery.",
 };
+
+type Example = {
+  name: string;
+  tool: string;
+  description: string;
+  input: string;
+  observed: string;
+  expected: string;
+};
+const contracts: Example[] = JSON.parse(examples);
+
+function SilentFailures() {
+  const [selected, select] = useState(0);
+  const [corrected, toggle] = useState(false);
+  const example = contracts[selected];
+  const output = corrected ? example.expected : example.observed;
+  const matches = output === example.expected;
+  return (
+    <section className="contract-demo" aria-labelledby="contract-title">
+      <div className="library-title">
+        <h2 id="contract-title">
+          <FileDiff />
+          Silent failures
+        </h2>
+        <small>Synthetic replay</small>
+      </div>
+      <p>
+        A tool can finish successfully and still return the wrong answer.
+        Compare its output with the result required by an explicit tool
+        contract.
+      </p>
+      <div className="sample-console">
+        <div
+          role="group"
+          aria-label="Tool examples"
+          className="contract-examples"
+        >
+          {contracts.map(({ name }, index) => (
+            <button
+              key={name}
+              aria-pressed={selected === index}
+              onClick={() => {
+                select(index);
+                toggle(false);
+              }}
+            >
+              <span aria-hidden="true">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              {name}
+            </button>
+          ))}
+        </div>
+        <div className="contract-body">
+          <div aria-live="polite" aria-atomic="true">
+            <div className="contract-line">
+              <code>
+                <span>$</span> inspect <b>{example.tool}</b>
+              </code>
+              <span className="green">
+                <CircleCheck aria-hidden="true" />
+                Execution OK
+              </span>
+            </div>
+            <p>{example.description}</p>
+            <dl>
+              <dt>Input</dt>
+              <dd>{example.input}</dd>
+              <dt>{corrected ? "Corrected" : "Observed"}</dt>
+              <dd className={matches ? "green" : "red"}>{output}</dd>
+              <dt>Expected</dt>
+              <dd>{example.expected}</dd>
+            </dl>
+            <div className="contract-line">
+              {matches ? (
+                <span className="green">
+                  <CircleCheck aria-hidden="true" />
+                  Contract satisfied
+                </span>
+              ) : (
+                <span className="red">
+                  <CircleX aria-hidden="true" />
+                  Contract violated
+                </span>
+              )}
+            </div>
+          </div>
+          <div className="contract-actions">
+            <button className="secondary" onClick={() => toggle(!corrected)}>
+              <ArrowLeftRight aria-hidden="true" />
+              {corrected ? "Restore faulty output" : "Show corrected output"}
+            </button>
+            <a
+              href="https://github.com/devyansh7887/Verdikt/blob/main/eval/semantic-transfer.md"
+              target="_blank"
+              rel="noreferrer"
+            >
+              How we tested <ArrowUpRight aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 export function Library({ runs }: { runs: Detail[] }) {
   const featured = runs[0];
@@ -132,6 +243,7 @@ export function Library({ runs }: { runs: Detail[] }) {
           ))}
         </div>
       </section>
+      <SilentFailures />
     </div>
   );
 }

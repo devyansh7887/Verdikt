@@ -9,6 +9,7 @@ from pathlib import Path
 from google.protobuf.json_format import ParseError
 from google.protobuf.message import DecodeError
 
+from .contracts import assess
 from .ingest import JSON, LIMIT, PROTO, decode
 from .rules import Span, _graph
 from .transfer import predict, visible
@@ -77,6 +78,7 @@ def main(argv: list[str]) -> int:
                 "experimental": True,
                 "capture": "synthetic" if args.synthetic else "metadata",
                 "candidate_span_ids": candidates,
+                "contract_check": assess(spans),
                 "warning": "Hypotheses only. A transformed field can be legitimate. Null means abstention.",
             },
             indent=2,

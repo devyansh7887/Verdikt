@@ -910,6 +910,53 @@
         ],
         "title": "Citation"
       },
+      "ContractCheck": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "checked": {
+            "type": "integer",
+            "title": "Checked"
+          },
+          "state": {
+            "type": "string",
+            "title": "State"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "candidate_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Candidate Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version",
+          "checked",
+          "state",
+          "reason",
+          "candidate_id"
+        ],
+        "title": "ContractCheck"
+      },
       "Detail": {
         "properties": {
           "trace_id": {
@@ -1035,6 +1082,9 @@
             ],
             "title": "Review State"
           },
+          "contract_check": {
+            "$ref": "#/components/schemas/ContractCheck"
+          },
           "spans": {
             "items": {
               "additionalProperties": true,
@@ -1073,6 +1123,7 @@
           "category",
           "candidate_id",
           "job_state",
+          "contract_check",
           "spans",
           "result"
         ],
