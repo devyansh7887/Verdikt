@@ -11,8 +11,10 @@ import { report, sourceLink, download, type RecordOfRun } from "./history";
 export function InvestigationView({
   run,
   previous,
+  back,
 }: {
   run: RecordOfRun;
+  back?: () => void;
   previous?: RecordOfRun;
 }) {
   const { steps, candidate } = run;
@@ -32,9 +34,15 @@ export function InvestigationView({
   const peak = Math.max(...steps.map((s) => s.duration), 0.001);
   return (
     <section className="vd-invest" aria-label="Your investigation">
-      <a className="back-library" href="#cases">
-        <ArrowLeft /> All investigations
-      </a>
+      {back ? (
+        <button className="back-library" onClick={back}>
+          <ArrowLeft /> Back to feed
+        </button>
+      ) : (
+        <a className="back-library" href="#cases">
+          <ArrowLeft /> All investigations
+        </a>
+      )}
       <div className="vd-line">
         <h1>{run.name}</h1>
         <button

@@ -9,7 +9,7 @@
 ### Investigate your own agent
 
 1. Open the [workspace](https://verdikkt.vercel.app/). Drop a JSON trace from OpenTelemetry, choose **Open trace file**, or **Paste JSON**. The browser analyses it locally, with metadata only by default.
-2. If you only have code, [connect a public repository](https://verdikkt.vercel.app/#github) for setup hints or [start with the recorder](https://verdikkt.vercel.app/#setup). A URL provides context. A trace records what ran. Private repositories work through local recording without a GitHub token.
+2. If you only have code, [connect a public or private GitHub repository](https://verdikkt.vercel.app/#github) for setup hints or [start with the recorder](https://verdikkt.vercel.app/#setup). A URL provides context. A trace records what ran. Local recording works without GitHub access.
 3. Follow the suspected step and dependency links. A recorded source path, line, repository and matching commit provide a GitHub link. Inspect the trace when evidence is missing. Download a JSON diagnostic report, or save reports on this device.
 4. **Study** shows the paired lookup, silent-failure and drift experiments. They use separate populations and are independent of your imported runs.
 
@@ -24,13 +24,39 @@ Open the generated file. The deliberate missing catalogue item triggers a `Looku
 
 ![A lookup error flowing through submit](docs/investigation.png)
 
+### Stream an agent to your account
+
+1. Open [Live workspace](https://verdikkt.vercel.app/#cloud) and choose **Create account**. Save the one-time recovery code in a password manager. Recovery revokes sessions and keys.
+2. Choose **Create key** with a label like `laptop`. Use your runtime’s secret manager to set `VERDIKT_STREAM_KEY` for that agent. Keep the key out of source control. This key can only submit reports.
+3. Install the [Python recorder](sdk/README.md) from this checkout. Try `python -m verdikt upload verdikt-trace.json` with the starter file, then set `upload=True` on your own agent. Decorate individual tools to identify the failed call.
+
+```python
+from verdikt import trace_agent, trace_tool
+
+@trace_tool(name="lookup")
+def lookup(item):
+    return {"pine": 12}[item]
+
+@trace_agent(project="catalogue", output="trace-{trace_id}.json", upload=True)
+def run(item):
+    return lookup(item)
+
+run("pine")
+run("maple")  # propagates KeyError after recording
+```
+
+4. Return to **Incoming runs**. Each completed invocation is sent automatically. The visible feed checks for new reports every ten seconds. Open the failed run to see the lookup step and source location. A normal return without a verified outcome stays **unknown**.
+
+Delivery waits for the receiver and retries transient failures once. Keep the local file for manual retries. The [hosted service](hosted/README.md) accepts one complete OTLP JSON trace at a time. It retains up to 50 reports from the last 14 days per account. It does not queue fragments, execute repositories or infer missing tool inputs. Use local analysis with sanitised synthetic content to test semantic contracts.
+
 ### Privacy and scope
 
-- Personal runs stay in the tab by default. Opting into device history keeps up to 30 reports in local storage. They can include sensitive names, source locations and IDs. Reports omit tool inputs and outputs. Anyone with the same browser profile may see saved reports.
+- Manually imported runs stay in the tab by default. Opting into device history keeps up to 30 reports in local storage. They can include sensitive names, source locations and IDs. Reports omit tool inputs and outputs. Anyone with the same browser profile may see saved reports.
 - [Encrypted backup](hosted/README.md) is optional. Keep your randomly generated workspace key in a password manager. A private Vercel Blob store holds one encrypted snapshot per key, up to 48 KiB for about 14 days. Saving again replaces it. There is no key recovery or team account. Server-side burst limits are per instance.
-- Public GitHub setup reads the repository language and default branch file tree from GitHub on request. It does not clone or execute repository code. File-name hints can be wrong. Source links reflect recorded or user-associated project metadata. Check the project before following links. No OAuth or private GitHub API access is required.
+- Hosted reports are readable by the service. The SDK filters out tool content and exception messages. Metadata can identify private projects, source locations and error types. Use neutral names, inspect your metadata and keep streaming off when these fields are confidential. Revoking a key stops future uploads. Delete individual reports or delete the account to remove hosted data. Guest history and encrypted snapshots remain separate.
+- GitHub setup reads the repository language and default branch file tree from GitHub on request. For private access, choose **Private** and use a short-lived fine-grained token scoped to one repository with read-only Contents. The browser sends it directly to GitHub, clears the field and never saves the token. Revoke it after setup. It does not clone or execute repository code. File-name hints can be wrong. Source links reflect recorded or user-associated project metadata. Check the project before following links. There is no OAuth installation or background repository synchronisation.
 - Browser import accepts up to 4 MiB, 512 spans and 30 runs per file in OTLP JSON. Keep synthetic content off on real traces. Only explicitly supported shapes can reveal a semantic mismatch. The browser uses a separate TypeScript checker. The [full local service](#data-and-decisions) handles Protobuf, continuous ingestion, PostgreSQL, the worker, paired studies and blind reviews.
-- `make platform-test` after local setup and installing Playwright Chromium builds the website, tests SDK recording, replays 864 synthetic traces for contract parity and exercises the dashboard. GitHub and Blob tests use substitutes in CI. `make demo-test` separately tests the offline fixture-only build, which still denies network connections.
+- `make platform-test` after local setup and installing Playwright Chromium builds the website, tests SDK recording, replays 864 synthetic traces for contract parity and exercises the dashboard. Account and streaming tests use real loopback PostgreSQL in CI. GitHub and Blob tests use substitutes in CI. `make demo-test` separately tests the offline fixture-only build, which still denies network connections.
 
 
 ### Explore built-in examples
@@ -177,7 +203,7 @@ The Phase 1 gate gave 58 pytest passes and six Playwright passes. Wrong target a
 
 Docker Compose was verified on Linux ARM64 in a local VM. Stop native services first. Use the generated .env or provide distinct random hex POSTGRES_PASSWORD, INGEST_TOKEN, REVIEW_TOKEN and RECEIPT_KEY values (32 random bytes each). Keep the receipt key stable across restarts. Run `docker compose config -q`, then `docker compose up --build -d --wait`. The database has a separate volume. The proxy preserves the original loopback Host header. Check both `curl -fsS http://127.0.0.1:5173/readyz` and `curl -fsS http://127.0.0.1:8010/readyz`. Run `docker compose stop` before returning to native mode. The container build excludes the private checkout, so use native mode for Groundwork. No Docker socket, host repository mount or inference transport is needed. The [GitHub Actions workflow](https://github.com/devyansh7887/Verdikt/actions/workflows/ci.yml) runs on demand on macOS. It recreates the local cohorts with fresh credentials, skips the optional Groundwork archive and leaves model inference disabled.
 
-No automatic retention purge. The local DELETE endpoint requires reviewer cookie, matching confirm query, X-Verdikt set to 1 and direct reviewer bearer authorization. Independently imported runtime records remain separate. Signed local receipts and comparison reports are available in native mode. The [public replay](https://verdikkt.vercel.app/) is served separately. See STATUS.md for checks and next actions.
+No automatic retention purge. The local DELETE endpoint requires reviewer cookie, matching confirm query, X-Verdikt set to 1 and direct reviewer bearer authorization. Independently imported runtime records remain separate. Signed local receipts and comparison reports are available in native mode. The [public debugger](https://verdikkt.vercel.app/) is served separately. See STATUS.md for checks and next actions.
 
 ## Independent review and offline judgment
 

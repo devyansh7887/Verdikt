@@ -1,3 +1,4 @@
+import { Workspace } from "./Workspace";
 import { createRoot } from "react-dom/client";
 import { useState, useRef, useEffect } from "react";
 import {
@@ -144,6 +145,7 @@ function Dashboard({
       fail("Could not read this file. Check file permissions and try again.");
     }
   }
+  if (route === "#cloud") return <Workspace />;
   if (selected)
     return (
       <>
@@ -192,6 +194,12 @@ function Dashboard({
                 <a href="#setup">
                   Set up an agent <ArrowRight />
                 </a>
+              </div>
+              <div className="vd-example vd-actions">
+                <a href="#cloud">
+                  <Cloud /> Live workspace
+                </a>
+                <span>Sign in to stream runs</span>
               </div>
               <div className="vd-example">
                 No trace yet?{" "}

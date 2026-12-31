@@ -1,4 +1,4 @@
-"""Stage only the inspected browser bundle and the private vault function."""
+"""Stage only the inspected browser bundle and approved server modules."""
 
 import base64
 import hashlib
@@ -11,7 +11,18 @@ from tools.replay_release import ASSET, PACKAGES
 WEB = Path(".local/platform/web")
 MANIFEST = Path(".local/platform/digests.json")
 EXTRA = {
-    "api/vault.mjs": Path("hosted/api/vault.mjs"),
+    name: Path("hosted") / name
+    for name in (
+        "api/vault.mjs",
+        "api/ingest.mjs",
+        "api/account.mjs",
+        "lib/db.mjs",
+        "lib/http.mjs",
+        "engine/analyze.js",
+        "engine/engine/contracts.js",
+        "engine/engine/format.js",
+    )
+} | {
     "package.json": Path("hosted/package.json"),
     "package-lock.json": Path("hosted/package-lock.json"),
     "vercel.json": Path("frontend/platform/vercel.json"),

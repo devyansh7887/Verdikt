@@ -124,6 +124,7 @@ drift-followup:
 platform:
 	.venv/bin/python tools/demo_data.py
 	cd frontend && ./node_modules/.bin/vite build platform --outDir ../../.local/platform/web --base ./ --emptyOutDir
+	node hosted/build-engine.mjs
 	.venv/bin/python -m tools.platform_release
 platform-test: platform
 	PYTHONPATH=sdk/src:backend:. .venv/bin/pytest -q sdk/tests
