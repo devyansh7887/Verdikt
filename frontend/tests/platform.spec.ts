@@ -203,3 +203,42 @@ test("key isolation, encrypted backup and restore between sessions", async ({
   await page.getByRole("button", { name: "Restore" }).click();
   await expect(status).toContainText("No backup", { timeout: 17000 });
 });
+
+test("personal runs and examples with the same trace ID remain separate", async ({
+  page,
+}) => {
+  const doc = JSON.parse(readFileSync("../fixtures/wrong-target.json", "utf8"));
+  const spans = doc.resourceSpans[0].scopeSpans[0].spans;
+  for (const span of spans)
+    for (const attr of span.attributes) {
+      if (span.name === "edit" && attr.key === "gen_ai.tool.call.arguments")
+        attr.value.stringValue = JSON.stringify({ path: "my-own-file.py" });
+      if (attr.key === "verdikt.task_id")
+        attr.value.stringValue = "personal-run";
+    }
+  await page.goto("/");
+  await page.getByRole("link", { name: "Paste JSON" }).click();
+  await page
+    .getByRole("textbox", { name: "OTLP JSON" })
+    .fill(JSON.stringify(doc));
+  await page
+    .getByRole("dialog")
+    .getByLabel(/Check sanitised/)
+    .check();
+  await page.getByRole("button", { name: "Analyse trace" }).click();
+  await expect(page.getByLabel("Selected step")).toContainText(
+    "my-own-file.py",
+  );
+  await expect(page.locator(".vd-list")).toContainText("Recovered");
+  await expect(
+    page.getByRole("heading", { name: "personal-run" }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "All investigations" }).click();
+  await page.getByRole("link", { name: "Inspect example" }).click();
+  await expect(page.locator("mark")).toContainText(["Edit only a.py", "b.py"]);
+  await page.getByRole("link", { name: "All traces" }).click();
+  await page.locator(".vd-records a").first().click();
+  await expect(page.getByLabel("Selected step")).toContainText(
+    "my-own-file.py",
+  );
+});

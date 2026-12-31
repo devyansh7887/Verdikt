@@ -68,19 +68,20 @@ function Shell({
     window.addEventListener("hashchange", update);
     return () => window.removeEventListener("hashchange", update);
   }, []);
-  const [, id, step] = route.split("?")[0].split("/");
+  const [view, id, step] = route.split("?")[0].split("/");
   const index = Math.max(
     0,
     runs.findIndex((r) => r.trace_id === id),
   );
   const run = runs[index];
-  const library = trial === null && !runs.some((r) => r.trace_id === id);
+  const library =
+    trial === null && (view !== "#run" || !runs.some((r) => r.trace_id === id));
   useEffect(() => {
     window.scrollTo(0, 0);
     document.title = library
       ? "Verdikt · Agent trace debugger"
       : title(run) + " · Verdikt replay";
-  }, [run, library]);
+  }, [run, library, route]);
   return (
     <>
       <header className="demo-header">
