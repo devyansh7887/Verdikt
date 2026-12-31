@@ -83,7 +83,9 @@ test("isolated import links a successful tool's mismatch to its revision", async
   await expect(finding).toContainText("rounding half up");
   await finding.getByRole("link", { name: /Inspect scale/ }).click();
   await expect(page).toHaveURL(/0000000000000002\?revision=1$/);
-  await expect(page.getByRole("heading", { name: "scale" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "scale", level: 2, exact: true }),
+  ).toBeVisible();
   await expect(page.getByText("Execution OK")).toBeVisible();
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
