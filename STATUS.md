@@ -231,3 +231,16 @@ Local checks exited 0. 283 backend passes include the four Alfred tests. Ruff pa
 ## Developer workspace acceptance before implementation
 
 A visitor should bring a real agent run from an unfamiliar repository without running repository code in Verdikt. Previously a new visitor could inspect six examples and import zero personal traces on the website. Demonstrate import → evidence → source → report with a fresh SDK run, a silent violation, a recovery and an unsupported trace. Show the custody of every file. Avoid unsupported attribution and automatic uploads. Include GitHub project setup, Python sync/async capture, Actions handoff, local history, authenticated hosted storage with isolation where free infrastructure is available, and measured benchmarks with denominators. Keep automatic inference off, existing offline exports and blind timing sessions isolated, frozen numerical checks intact. Test error handling, privacy, keyboard access and mobile reflow, local stack, hosted CI and production. Expose infrastructure limits and unmet goals explicitly.
+
+### Personal investigation workspace
+
+The website accepts OTLP JSON without an account. Browser checks trace dependencies, flags recorded exceptions and checks explicit synthetic contracts. The separate offline distribution retains its connection ban. Shared component changes affected its byte-level fingerprint, so the v4 protocol is left intact and v5 starts with zero seats. No new human performance claim. The website uses opt-in local storage, a key-authenticated private Blob function for encrypted reports and public GitHub project metadata. Auth is possession of the random key. There is no account recovery, private repository crawling or execution of untrusted repositories. Model calls stay off.
+
+Local commands after the setup above, all exit 0.
+
+```sh
+make test-alfred test check test-gate validate-review verify transfer-eval drift-study contract-eval drift-followup operations
+make e2e review-e2e demo-test platform-test
+```
+
+283 backend passes, 13 gate passes, 20 explorer and engine passes, two isolated database browser passes, 17 offline replay passes. Platform target includes 16 SDK tests, six isolated vault tests and 14 Playwright tests including seven engine tests repeated from the explorer command. All 864 existing synthetic candidate IDs matched Python contract predictions. The controls use the same hypothetical failure supplied to the Python detector. This tests parity, without changing the measured evaluation population. GitHub and the storage service are simulated in local browser tests. The live release requires verifying the published artifact, both domain digests, source navigation, isolation and backup round trip. Test with a role-free synthetic key only. Zero provider attempts.

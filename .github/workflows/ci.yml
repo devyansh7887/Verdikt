@@ -26,7 +26,7 @@ jobs:
           cd frontend
           ./node_modules/.bin/playwright install chromium --only-shell
           WITH_REPORTS=1 WITH_EXTENDED=1 USE_CHROMIUM=1 npm run e2e
-      - run: USE_CHROMIUM=1 make review-e2e demo-test
+      - run: USE_CHROMIUM=1 make review-e2e demo-test platform-test
       - name: Verify inference stayed off
         run: |
           make -s operations > .local/operations.json

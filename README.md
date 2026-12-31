@@ -2,18 +2,45 @@
 
 **Find the first action that explains a failed agent run.** A tool can return success while editing the wrong file. Verdikt follows dependencies back from the submitted result, shows the evidence for a candidate mistake and explains when the trace cannot support a diagnosis.
 
-[Explore the trace library](https://verdikkt.vercel.app/) · [Silent failure results](eval/semantic-transfer.md) · [Study and limitations](RELEASE.md) · [Evaluation protocol](EVALUATION.md) · [Trace contract](SPEC.md)
+[Debug your own run](https://verdikkt.vercel.app/) · [Silent failure results](eval/semantic-transfer.md) · [Study and limitations](RELEASE.md) · [Evaluation protocol](EVALUATION.md) · [Trace contract](SPEC.md)
 
-![Verdikt’s public trace library with six synthetic examples](docs/library.png)
+![Open an agent trace or connect GitHub in Verdikt](docs/workspace.png)
 
-### Try it in a minute
+### Investigate your own agent
+
+1. Open the [workspace](https://verdikkt.vercel.app/). Drop a JSON trace from OpenTelemetry, choose **Open trace file**, or **Paste JSON**. The browser analyses it locally, with metadata only by default.
+2. If you only have code, [connect a public repository](https://verdikkt.vercel.app/#github) for setup hints or [start with the recorder](https://verdikkt.vercel.app/#setup). A URL provides context. A trace records what ran. Private repositories work through local recording without a GitHub token.
+3. Follow the suspected step and dependency links. A recorded source path, line, repository and matching commit provide a GitHub link. Inspect the trace when evidence is missing. Download a JSON diagnostic report, or save reports on this device.
+4. **Study** shows the paired lookup, silent-failure and drift experiments. They use separate populations and are independent of your imported runs.
+
+**Try a real exception without any model calls.** From a clone of this repository in a Python 3.10+ virtual environment, run the following in a scratch checkout. The recorder replaces any file named `verdikt-trace.json` in your working directory.
+
+```sh
+python -m pip install ./sdk
+python sdk/starter.py
+```
+
+Open the generated file. The deliberate missing catalogue item triggers a `LookupError` at [sdk/starter.py line 10](sdk/starter.py#L10). The recorder captures the chain through submit without logging the exception message. See [the SDK guide](sdk/README.md) for decorators, async calls and explicit dependencies. The [manual Actions example](.github/workflows/trace-example.yml) produces the same trace as a one-day artifact. The SDK is installed from source, with a pinned installation command in the browser.
+
+![A lookup error flowing through submit](docs/investigation.png)
+
+### Privacy and scope
+
+- Personal runs stay in the tab by default. Opting into device history keeps up to 30 reports in local storage. They can include sensitive names, source locations and IDs. Reports omit tool inputs and outputs. Anyone with the same browser profile may see saved reports.
+- [Encrypted backup](hosted/README.md) is optional. Keep your randomly generated workspace key in a password manager. A private Vercel Blob store holds one encrypted snapshot per key, up to 48 KiB for about 14 days. Saving again replaces it. There is no key recovery or team account. Server-side burst limits are per instance.
+- Public GitHub setup reads the repository language and default branch file tree from GitHub on request. It does not clone or execute repository code. File-name hints can be wrong. Source links reflect recorded or user-associated project metadata. Check the project before following links. No OAuth or private GitHub API access is required.
+- Browser import accepts up to 4 MiB, 512 spans and 30 runs per file in OTLP JSON. Keep synthetic content off on real traces. Only explicitly supported shapes can reveal a semantic mismatch. The browser uses a separate TypeScript checker. The [full local service](#data-and-decisions) handles Protobuf, continuous ingestion, PostgreSQL, the worker, paired studies and blind reviews.
+- `make platform-test` after local setup and installing Playwright Chromium builds the website, tests SDK recording, replays 864 synthetic traces for contract parity and exercises the dashboard. GitHub and Blob tests use substitutes in CI. `make demo-test` separately tests the offline fixture-only build, which still denies network connections.
+
+
+### Explore built-in examples
 
 1. Choose **Inspect example**. In **Wrong target**, an edit succeeded but the sample run failed. The task allowed `a.py` and the tool changed `b.py`. The earlier read timeout recovered.
 2. Select the first step. The two cited fields stay pinned. Press **F** to return to the suspected edit and follow its link to submit. **Copy summary** omits the task and tool payloads.
 3. Press **C** to compare the trace with **Recovered error**. Select **Differences only**. Rows align by stage, name and occurrence. Different cases illustrate behaviour without establishing a matched comparison.
 4. Press **Esc**, then **⌘ K** or **Ctrl K** and find **Missing content**. Without the edit arguments, Verdikt cannot identify a unique mistake. **?** opens shortcuts and the Mint, Amber and Ice themes. You can also turn off single-key shortcuts there.
 
-The public demo replays six synthetic traces in your browser. **Study** shows a separate paired experiment. Ingestion, private traces, review and reports run locally.
+The six built-in trace examples and three silent-failure demonstrations use authored synthetic data. Your recent investigations are kept separate.
 
 ![The suspected edit and recovered read with pinned evidence](docs/verdikt.png)
 
@@ -81,7 +108,7 @@ bin/verdikt diagnose fixtures/wrong-target.json --synthetic
 
 **What remains unknown.** We received no paired votes, adjudicated labels, per-metric denominators, confusion counts, individual timings or participant comments. We cannot recompute κ, precision, recall, F1, the time reduction or confidence intervals, rank usability complaints, or compare Verdikt with first-error, last-error and rule baselines on human labels. F1 alone cannot determine precision and recall.
 
-The [timing protocol](eval/developer-pilot.md) uses just two synthetic cases. Eight people completing two tasks each would give eight paired observations. The report cannot establish performance on production traces, validate this redesigned interface or measure a live model. The new interface has a separate v4 timing folder. Keep results from each version separate.
+The [timing protocol](eval/developer-pilot.md) uses just two synthetic cases. Eight people completing two tasks each would give eight paired observations. The report cannot establish performance on production traces, validate this redesigned interface or measure a live model. The new interface has a separate v5 timing folder. Keep results from each version separate.
 
 ## How the system works
 

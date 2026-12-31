@@ -119,3 +119,19 @@ drift-followup:
 	@mkdir -p .local/semantic
 	.venv/bin/python -m tools.drift_followup > .local/semantic/drift.json
 	@cat .local/semantic/drift.json
+
+.PHONY: platform platform-test
+platform:
+	.venv/bin/python tools/demo_data.py
+	cd frontend && ./node_modules/.bin/vite build platform --outDir ../../.local/platform/web --base ./ --emptyOutDir
+	.venv/bin/python -m tools.platform_release
+platform-test: platform
+	PYTHONPATH=sdk/src:backend:. .venv/bin/pytest -q sdk/tests
+	.venv/bin/ruff check sdk/src sdk/tests sdk/starter.py tools/browser_parity.py tools/platform_release.py
+	MYPYPATH=sdk/src:backend .venv/bin/mypy --ignore-missing-imports --explicit-package-bases sdk/src sdk/tests sdk/starter.py tools/browser_parity.py tools/platform_release.py
+	npm ci --prefix hosted --ignore-scripts --no-fund --no-audit
+	npm test --prefix hosted
+	.venv/bin/python -m tools.browser_parity
+	mkdir -p .local/platform/sdk-run
+	cd .local/platform/sdk-run && PYTHONPATH="$(CURDIR)/sdk/src" "$(CURDIR)/.venv/bin/python" "$(CURDIR)/sdk/starter.py"
+	cd frontend && WITH_PLATFORM=1 WITH_PARITY=1 ./node_modules/.bin/playwright test --config=platform.config.ts

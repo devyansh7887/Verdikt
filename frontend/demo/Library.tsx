@@ -136,74 +136,82 @@ function SilentFailures() {
   );
 }
 
-export function Library({ runs }: { runs: Detail[] }) {
+export function Library({
+  runs,
+  intro,
+}: {
+  runs: Detail[];
+  intro?: React.ReactNode;
+}) {
   const featured = runs[0];
   return (
     <div className="library">
-      <section className="intro" aria-label="About Verdikt">
-        <div>
-          <div className="eyebrow">
-            <GitBranch /> Agent trace debugger
-          </div>
-          <h1>
-            Find the first <em>wrong step.</em>
-          </h1>
-          <p>
-            Follow an AI agent’s actions from its task to the final output. See
-            which mistakes mattered, which it recovered from, and where evidence
-            runs out.
-          </p>
-          <div className="launch">
-            <a className="primary" href={runLink(featured)}>
-              Inspect example <ArrowRight />
-            </a>
-            <a
-              href="https://github.com/devyansh7887/Verdikt"
-              target="_blank"
-              rel="noreferrer"
-            >
-              View source <ArrowUpRight />
-            </a>
-          </div>
-        </div>
-        <div className="sample-console">
-          <div className="sample-title">
-            <Terminal />
-            wrong-target.trace <span>Sample run</span>
-          </div>
-          <div className="sample-body">
-            <div className="sample-command">
-              <span>$</span> inspect <b>edit</b> <small>· 0003</small>
+      {intro ?? (
+        <section className="intro" aria-label="About Verdikt">
+          <div>
+            <div className="eyebrow">
+              <GitBranch /> Agent trace debugger
             </div>
-            <div className="sample-line">
-              <span>task</span>
-              <code>
-                Edit only <b>a.py</b>
-              </code>
+            <h1>
+              Find the first <em>wrong step.</em>
+            </h1>
+            <p>
+              Follow an AI agent’s actions from its task to the final output.
+              See which mistakes mattered, which it recovered from, and where
+              evidence runs out.
+            </p>
+            <div className="launch">
+              <a className="primary" href={runLink(featured)}>
+                Inspect example <ArrowRight />
+              </a>
+              <a
+                href="https://github.com/devyansh7887/Verdikt"
+                target="_blank"
+                rel="noreferrer"
+              >
+                View source <ArrowUpRight />
+              </a>
             </div>
-            <div className="sample-line">
-              <span>input</span>
-              <code>
-                {'{"path": "'}
-                <strong>b.py</strong>
-                {'"}'}
-              </code>
-            </div>
-            <div className="sample-line">
-              <span>output</span>
-              <code>changed</code>
-            </div>
-            <a
-              href={runLink(featured, featured.result?.candidate_id)}
-              className="sample-clue"
-            >
-              <FileCode2 />
-              The edit succeeded on the wrong file.
-              <ArrowRight />
-            </a>
           </div>
-        </div>
-      </section>
+          <div className="sample-console">
+            <div className="sample-title">
+              <Terminal />
+              wrong-target.trace <span>Sample run</span>
+            </div>
+            <div className="sample-body">
+              <div className="sample-command">
+                <span>$</span> inspect <b>edit</b> <small>· 0003</small>
+              </div>
+              <div className="sample-line">
+                <span>task</span>
+                <code>
+                  Edit only <b>a.py</b>
+                </code>
+              </div>
+              <div className="sample-line">
+                <span>input</span>
+                <code>
+                  {'{"path": "'}
+                  <strong>b.py</strong>
+                  {'"}'}
+                </code>
+              </div>
+              <div className="sample-line">
+                <span>output</span>
+                <code>changed</code>
+              </div>
+              <a
+                href={runLink(featured, featured.result?.candidate_id)}
+                className="sample-clue"
+              >
+                <FileCode2 />
+                The edit succeeded on the wrong file.
+                <ArrowRight />
+              </a>
+            </div>
+          </div>
+        </section>
+      )}
       <section aria-labelledby="cases-title">
         <div className="library-title">
           <h2 id="cases-title">

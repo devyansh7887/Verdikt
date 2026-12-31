@@ -1,6 +1,8 @@
 # Verdikt release evidence
 
-**[Try the public replay](https://verdikkt.vercel.app/)** or run the full evaluator locally. The paired test answers whether a change improved these lookup tasks. It cannot establish whether a judge finds the first consequential mistake or whether a developer diagnoses it faster.
+**[Open the developer workspace](https://verdikkt.vercel.app/)** or run the full evaluator locally. The paired test answers whether a change improved these lookup tasks. It cannot establish whether a judge finds the first consequential mistake or whether a developer diagnoses it faster.
+
+The [developer workspace](README.md#investigate-your-own-agent) also supports personal imports, optional GitHub project context and an encrypted report vault. The standalone replay described below remains a separate offline build for controlled trials.
 
 ## Unfamiliar workflows
 

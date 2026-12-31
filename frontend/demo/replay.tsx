@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from "react";
-import { createRoot } from "react-dom/client";
+import type { ReactNode } from "react";
 import "@fontsource-variable/inter/index.css";
 import "../src/style.css";
 import "./replay.css";
@@ -42,7 +42,24 @@ const guides = [
   "Inspect the last read and its attempt limit. The dependent finish records that the task ended without a patch.",
   "The edit conflicts with the permitted target. Without a recorded check, its effect on the final outcome is unknown.",
 ];
-function Replay() {
+export function Replay({
+  home,
+  benchmarks,
+}: {
+  home?: (runs: Detail[], route: string) => ReactNode;
+  benchmarks?: ReactNode;
+}) {
+  if (!runs.length) return <p>Unknown trial.</p>;
+  return <Shell home={home} benchmarks={benchmarks} />;
+}
+function Shell({
+  home,
+  benchmarks,
+}: {
+  home?: (runs: Detail[], route: string) => ReactNode;
+  benchmarks?: ReactNode;
+}) {
+  const platform = !!home && trial === null;
   const study = useRef<HTMLDialogElement>(null);
   const openStudy = () => study.current?.showModal();
   const [route, setRoute] = useState(location.hash);
@@ -85,13 +102,25 @@ function Replay() {
           )}
           <small className="replay-label">
             <LockKeyhole />
-            Read-only replay
+            {platform
+              ? library
+                ? "Private workspace"
+                : "Example replay"
+              : "Read-only replay"}
           </small>
           {trial === null && (
             <>
               <Commands
                 actions={[
                   { name: "study  View measured results", run: openStudy },
+                  ...(platform
+                    ? [
+                        go("workspace  Debug a run", "#cases"),
+                        go("setup  Connect GitHub", "#github"),
+                        go("setup  Python SDK", "#setup"),
+                        go("history  Investigations", "#history"),
+                      ]
+                    : []),
                   ...(!library ? [go("home  Trace library", "#cases")] : []),
                   ...runs.map((r, i) =>
                     go("replay " + (i + 1) + "  " + title(r), runLink(r)),
@@ -171,6 +200,7 @@ function Replay() {
                     </a>{" "}
                     cover separately reported results and their limits.
                   </p>
+                  {platform && benchmarks}
                   <h3>Local architecture</h3>
                   <p className="pipeline">
                     OpenTelemetry traces → redaction → PostgreSQL queue →
@@ -184,7 +214,11 @@ function Replay() {
       </header>
       <main className="frame replay">
         {library ? (
-          <Library runs={runs} />
+          platform && home ? (
+            home(runs, route)
+          ) : (
+            <Library runs={runs} />
+          )
         ) : (
           <>
             {trial === null && (
@@ -260,13 +294,22 @@ function Replay() {
           </>
         )}
         <footer>
-          Six synthetic, redacted traces · Authored fixtures with no recording
-          date · No live model calls
+          {platform ? (
+            <>
+              Verdikt · Local trace analysis · No model calls ·{" "}
+              <a
+                href="https://github.com/devyansh7887/Verdikt"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Source and documentation
+              </a>
+            </>
+          ) : (
+            "Six synthetic, redacted traces · Authored fixtures with no recording date · No live model calls"
+          )}
         </footer>
       </main>
     </>
   );
 }
-createRoot(document.getElementById("root")!).render(
-  runs.length ? <Replay /> : <p>Unknown trial.</p>,
-);
